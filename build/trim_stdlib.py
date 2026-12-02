@@ -3,8 +3,10 @@
 Usage: python trim_stdlib.py PYTHON_STDLIB_ZIP
 
 The zip is rewritten in place. Debuggers, REPLs, profilers and test runners go,
-and so do the modules that need processes, sockets or SQLite, none of which
-Pyodide has. A rule module can import anything else, so the rest stays.
+and so do the clients and servers that need sockets and the sqlite3 package,
+which needs a library Pyodide doesn't have. A rule module can import anything
+else, so the rest stays, multiprocessing included: it imports fine in Pyodide,
+it just can't start a process.
 """
 
 from __future__ import annotations
@@ -20,7 +22,6 @@ EXCLUDED = frozenset({
     "ftplib.py",
     "imaplib.py",
     "mailbox.py",
-    "multiprocessing",
     "pdb.py",
     "pickletools.py",
     "poplib.py",
