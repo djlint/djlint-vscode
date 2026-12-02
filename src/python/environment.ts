@@ -1,12 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { EXTENSION_ID as pythonEnvironmentsExtensionId } from "@vscode/python-environments";
 import type { PythonEnvironment, PythonEnvironmentApi } from "@vscode/python-environments";
-import {
-  PythonExtension as PythonExtensionApi,
-  PVSC_EXTENSION_ID as pythonExtensionId,
-} from "@vscode/python-extension";
-import type { ResolvedEnvironment } from "@vscode/python-extension";
+import type { PythonExtension, ResolvedEnvironment } from "@vscode/python-extension";
 import * as vscode from "vscode";
 
 export const ENVIRONMENT_TIMEOUT_MS = 30_000;
@@ -140,8 +135,9 @@ export class PythonEnvironments implements vscode.Disposable {
   }
 
   async #activatePythonEnvironmentsExtension(): Promise<EnvironmentProvider | null> {
+    const { EXTENSION_ID } = await import("@vscode/python-environments");
     const extension = vscode.extensions.getExtension<PythonEnvironmentApi | undefined>(
-      pythonEnvironmentsExtensionId,
+      EXTENSION_ID,
     );
     if (extension == null) {
       this.#outputChannel.info(
@@ -209,7 +205,9 @@ export class PythonEnvironments implements vscode.Disposable {
   }
 
   async #activateClassicPythonExtension(): Promise<EnvironmentProvider | null> {
-    if (vscode.extensions.getExtension(pythonExtensionId) == null) {
+    const { PVSC_EXTENSION_ID, PythonExtension: PythonExtensionApi } =
+      await import("@vscode/python-extension");
+    if (vscode.extensions.getExtension(PVSC_EXTENSION_ID) == null) {
       this.#outputChannel.info("The Python extension is not installed or is disabled.");
       return null;
     }
@@ -225,7 +223,7 @@ export class PythonEnvironments implements vscode.Disposable {
     }
   }
 
-  #createClassicPythonProvider(api: PythonExtensionApi): EnvironmentProvider {
+  #createClassicPythonProvider(api: PythonExtension): EnvironmentProvider {
     this.#disposables.push(
       api.environments.onDidChangeActiveEnvironmentPath(() => {
         this.#changeEmitter.fire();

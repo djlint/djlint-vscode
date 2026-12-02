@@ -4,7 +4,7 @@
 // the 5-minute TTL lapsed.
 import { execa } from "execa";
 import type { Mock } from "vitest";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as vscode from "vscode";
 
 import { EngineManager, engineSettingKeys } from "../engine/select.js";
@@ -67,6 +67,14 @@ async function reacted(action: () => void): Promise<boolean> {
 }
 
 describe("the extension", () => {
+  // The extension imports these on first use. Imported here first, they come within flush() there.
+  beforeAll(async () => {
+    await Promise.all([
+      import("../engine/subprocess/index.js"),
+      import("@vscode/python-extension"),
+    ]);
+  });
+
   beforeEach(() => {
     resetVscode();
     control.configuration = { enableLinting: true, executablePath: "/bin/djlint" };

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- On the desktop, the extension loads about a tenth of its code when VS Code starts. The code that runs your djLint and the code that runs the bundled one each load the first time they're needed.
+
 ## [2026.11.22] - 2026-11-30
 
 - Bundle djLint 1.54.2. It only changes how djLint is packaged for npm, so nothing changes in the extension.
