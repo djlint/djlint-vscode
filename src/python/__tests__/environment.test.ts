@@ -8,7 +8,9 @@ import { control, fireWorkspaceEvent, resetVscode } from "../../__tests__/vscode
 import { ENVIRONMENT_TIMEOUT_MS, PythonEnvironments } from "../environment.js";
 
 vi.mock("@vscode/python-environments", () => ({ EXTENSION_ID: "ms-python.vscode-python-envs" }));
-vi.mock("@vscode/python-extension", async () => import("../../__tests__/python-extension-mock.js"));
+vi.mock("@vscode/python-extension", async () => ({
+  default: await import("../../__tests__/python-extension-mock.js"),
+}));
 
 const ENVS_ID = "ms-python.vscode-python-envs";
 const PY_ID = "ms-python.python";

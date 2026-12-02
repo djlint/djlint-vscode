@@ -205,8 +205,10 @@ export class PythonEnvironments implements vscode.Disposable {
   }
 
   async #activateClassicPythonExtension(): Promise<EnvironmentProvider | null> {
-    const { PVSC_EXTENSION_ID, PythonExtension: PythonExtensionApi } =
-      await import("@vscode/python-extension");
+    // A CommonJS module, so an import() gets its exports as the default export only.
+    const {
+      default: { PVSC_EXTENSION_ID, PythonExtension: PythonExtensionApi },
+    } = await import("@vscode/python-extension");
     if (vscode.extensions.getExtension(PVSC_EXTENSION_ID) == null) {
       this.#outputChannel.info("The Python extension is not installed or is disabled.");
       return null;
