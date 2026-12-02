@@ -12,6 +12,61 @@ export const engineSettingKeys: readonly string[] = [
   "useVenv",
 ];
 
+/** Loads the code of an engine on its first run, so that activation leaves it out. */
+export class LazyEngine implements DjlintEngine {
+  #engine: Promise<DjlintEngine> | undefined;
+  #disposed = false;
+  readonly #load: () => Promise<DjlintEngine>;
+
+  constructor(load: () => Promise<DjlintEngine>) {
+    this.#load = load;
+  }
+
+  async format(
+    document: vscode.TextDocument,
+    config: vscode.WorkspaceConfiguration,
+    formattingOptions: vscode.FormattingOptions,
+    token: vscode.CancellationToken,
+  ): Promise<string> {
+    const engine = await this.#loaded();
+    return engine.format(document, config, formattingOptions, token);
+  }
+
+  async lint(
+    document: vscode.TextDocument,
+    config: vscode.WorkspaceConfiguration,
+    token: vscode.CancellationToken,
+  ): Promise<LintDiagnostic[]> {
+    const engine = await this.#loaded();
+    return engine.lint(document, config, token);
+  }
+
+  dispose(): void {
+    this.#disposed = true;
+    void this.#disposeLoaded();
+  }
+
+  async #loaded(): Promise<DjlintEngine> {
+    this.#throwIfDisposed();
+    this.#engine ??= this.#load();
+    const engine = await this.#engine;
+    this.#throwIfDisposed();
+    return engine;
+  }
+
+  async #disposeLoaded(): Promise<void> {
+    // A load that failed left nothing to dispose, and its error went to the run that started it.
+    const engine = await this.#engine?.catch(() => void 0);
+    engine?.dispose();
+  }
+
+  #throwIfDisposed(): void {
+    if (this.#disposed) {
+      throw new vscode.CancellationError();
+    }
+  }
+}
+
 export class FallbackEngine implements DjlintEngine {
   #secondary: DjlintEngine | undefined;
   readonly #fallbackLogged = new Set<string>();

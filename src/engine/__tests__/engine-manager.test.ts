@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FakeWorker } from "../../__tests__/fake-worker.js";
 import {
-  flush,
   formattingOptions,
   liveToken,
   makeChannel,
@@ -19,8 +18,7 @@ import {
 } from "../../__tests__/helpers.js";
 import { control, resetVscode, Uri } from "../../__tests__/vscode-stub.js";
 import { createDesktopEngine } from "../desktop.js";
-import { PyodideEngine } from "../pyodide/index.js";
-import { EngineManager, FallbackEngine } from "../select.js";
+import { EngineManager, FallbackEngine, LazyEngine } from "../select.js";
 
 vi.mock("node:worker_threads", async () => {
   const { FakeWorker: Worker } = await import("../../__tests__/fake-worker.js");
@@ -62,7 +60,7 @@ describe(EngineManager, () => {
 
   it("builds a bundled engine directly in an untrusted workspace", () => {
     control.isTrusted = false;
-    expect(makeManager().engine).toBeInstanceOf(PyodideEngine);
+    expect(makeManager().engine).toBeInstanceOf(LazyEngine);
   });
 
   it("starts nothing until an engine does some work", () => {
@@ -92,7 +90,7 @@ describe(EngineManager, () => {
   it("picks up trust being granted on reset", () => {
     control.isTrusted = false;
     const manager = makeManager();
-    expect(manager.engine).toBeInstanceOf(PyodideEngine);
+    expect(manager.engine).toBeInstanceOf(LazyEngine);
 
     control.isTrusted = true;
     manager.reset();
@@ -104,8 +102,7 @@ describe(EngineManager, () => {
     void makeManager()
       .engine.format(document, makeConfig(), formattingOptions, liveToken())
       .catch(() => void 0);
-    await flush();
-    const worker = FakeWorker.latest;
+    const worker = await vi.waitFor(() => FakeWorker.latest);
     expect(worker.path).toBe(
       Uri.file(path.posix.join(extensionPath, "dist/pyodide-worker.cjs")).fsPath,
     );
@@ -120,8 +117,8 @@ describe(EngineManager, () => {
     void manager.engine
       .format(document, makeConfig(), formattingOptions, liveToken())
       .catch(() => void 0);
-    await flush();
-    expect(FakeWorker.latest.lastRun.cwd).toBeUndefined();
+    const run = await vi.waitFor(() => FakeWorker.latest.lastRun);
+    expect(run.cwd).toBeUndefined();
     expect(execa).not.toHaveBeenCalled();
     manager.dispose();
   });
@@ -136,8 +133,8 @@ describe(EngineManager, () => {
         liveToken(),
       )
       .catch(() => void 0);
-    await flush();
-    expect(FakeWorker.latest.lastRun.cwd).toBe(Uri.file("/w/sub").fsPath);
+    const run = await vi.waitFor(() => FakeWorker.latest.lastRun);
+    expect(run.cwd).toBe(Uri.file("/w/sub").fsPath);
     expect(execa).not.toHaveBeenCalled();
     manager.dispose();
   });
