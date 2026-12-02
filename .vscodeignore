@@ -1,6 +1,5 @@
 **
-!dist/extension.js
-!dist/chunks/*.js
+!dist/*.js
 !dist/pyodide-worker.cjs
 !dist/web/extension.cjs
 !dist/web/pyodide-worker.js
