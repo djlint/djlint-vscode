@@ -19,11 +19,17 @@ dev = [
 ]
 # For build/minify_python.py.
 minify = ["python-minifier==3.4.0"]
-test = ["pytest==9.2.0", { include-group = "minify" }]
+test = [
+  "pytest==9.2.0",
+  { include-group = "minify" },
+  { include-group = "zopfli" },
+]
 test-ci = [
   "pytest-github-actions-annotate-failures==0.4.2",
   { include-group = "test" },
 ]
+# For build/zopfli_zip.py.
+zopfli = ["zopfli==0.4.3"]
 
 [tool.uv]
 exclude-newer = "3 days"

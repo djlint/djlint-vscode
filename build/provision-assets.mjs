@@ -63,6 +63,30 @@ function runUv(args, options = {}) {
 }
 
 /**
+ * Runs a script of build/ with the zopfli dependency group.
+ * @param {string} script
+ * @param {string[]} args
+ */
+function runZopfliScript(script, args) {
+  runUv(
+    // --isolated keeps the project's .venv as it is.
+    [
+      "run",
+      "--quiet",
+      "--isolated",
+      "--locked",
+      "--only-group",
+      "zopfli",
+      "--",
+      "python",
+      script,
+      ...args,
+    ],
+    { stdio: "inherit" },
+  );
+}
+
+/**
  * @returns {Closure} What uv.lock pins for the project, with the hashes of its
  * files. The dependency groups are tools for this repo, and are left out.
  */
@@ -313,10 +337,7 @@ if (!readFileSync("pyproject.toml", "utf8").includes(`"==${python}.*"`)) {
     `Pyodide ${PYODIDE_VERSION} runs Python ${python}: update requires-python in pyproject.toml and run uv lock`,
   );
 }
-runUv(
-  ["run", "--no-project", "--python", python, "build/trim_stdlib.py", `${OUT}/python_stdlib.zip`],
-  { stdio: "inherit" },
-);
+runZopfliScript("build/trim_stdlib.py", [`${OUT}/python_stdlib.zip`]);
 
 const closure = readClosure();
 const djlintPin = closure.get("djlint");
@@ -354,6 +375,15 @@ console.log(`+ djlint ${djlintVersion} (from PyPI)`);
 const packages = Object.fromEntries(
   ["djlint", ...dependencyNames].map((name) => [name, lockedPackage(lock, name)]),
 );
+// Recompressed, the wheels are smaller but no longer match the hashes they were
+// verified against, so the index gets the new ones.
+runZopfliScript(
+  "build/zopfli_zip.py",
+  Object.values(packages).map((entry) => `${OUT}/${entry.file_name}`),
+);
+for (const entry of Object.values(packages)) {
+  entry.sha256 = sha256(readFileSync(`${OUT}/${entry.file_name}`));
+}
 writeFileSync(`${OUT}/pyodide-lock.json`, JSON.stringify({ ...lock, packages }));
 writePythonLicenses(
   Object.values(packages).map((entry) => entry.file_name),

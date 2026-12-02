@@ -54,6 +54,7 @@ jobs:
           check-latest: true
       - run: npm ci --ignore-scripts
       - run: npx vsce package --out djlint.vsix
+      - run: uv run --locked --only-group zopfli -- python build/zopfli_zip.py djlint.vsix
       - run: unzip -q djlint.vsix -d unpacked
       - run: npm run verify-bundle -- unpacked/extension
   e2e:
