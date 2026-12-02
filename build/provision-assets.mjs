@@ -313,6 +313,10 @@ if (!readFileSync("pyproject.toml", "utf8").includes(`"==${python}.*"`)) {
     `Pyodide ${PYODIDE_VERSION} runs Python ${python}: update requires-python in pyproject.toml and run uv lock`,
   );
 }
+runUv(
+  ["run", "--no-project", "--python", python, "build/trim_stdlib.py", `${OUT}/python_stdlib.zip`],
+  { stdio: "inherit" },
+);
 
 const closure = readClosure();
 const djlintPin = closure.get("djlint");
