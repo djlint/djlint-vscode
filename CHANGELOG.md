@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - On the desktop, the extension loads about a tenth of its code when VS Code starts. The code that runs your djLint and the code that runs the bundled one each load the first time they're needed.
+- Bundle djLint 1.54.3, which loads fewer Python modules.
 
 ## [2026.11.22] - 2026-11-30
 
