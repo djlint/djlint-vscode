@@ -66,6 +66,16 @@ describe(LazyEngine, () => {
     expect(inner.dispose).toHaveBeenCalledOnce();
   });
 
+  it("passes a failed load to the run, and disposes cleanly after it", async () => {
+    const failure = new Error("load failed");
+    const engine = new LazyEngine(async () => {
+      throw failure;
+    });
+    await expect(format(engine)).rejects.toBe(failure);
+    engine.dispose();
+    await flush();
+  });
+
   it("loads nothing once disposed", async () => {
     const { engine, load } = makeLazy();
     engine.dispose();

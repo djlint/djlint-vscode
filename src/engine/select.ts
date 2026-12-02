@@ -55,7 +55,8 @@ export class LazyEngine implements DjlintEngine {
   }
 
   async #disposeLoaded(): Promise<void> {
-    const engine = await this.#engine;
+    // A load that failed left nothing to dispose, and its error went to the run that started it.
+    const engine = await this.#engine?.catch(() => void 0);
     engine?.dispose();
   }
 
