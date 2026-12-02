@@ -44,11 +44,11 @@
   },
   "publisher": "monosans",
   "type": "module",
-  "main": "./dist/extension.cjs",
+  "main": "./dist/extension.js",
   "browser": "./dist/web/extension.cjs",
   "scripts": {
     "assets": "node ./build/provision-assets.mjs",
-    "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.cjs --external:vscode --format=cjs --platform=node --target=node22.20.0",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --splitting --outdir=dist --chunk-names=chunks/[name]-[hash] --external:vscode --format=esm --platform=node --target=node22.20.0 --banner:js=\"const require = (await import('node:module')).createRequire(import.meta.url);\"",
     "esbuild-web": "esbuild ./src/extension.web.ts --bundle --outfile=dist/web/extension.cjs --external:vscode --format=cjs --platform=browser --target=es2023 --alias:node:path=path-browserify",
     "esbuild-web-worker": "node ./build/esbuild-worker.mjs web",
     "esbuild-worker": "node ./build/esbuild-worker.mjs node",
@@ -59,7 +59,7 @@
     "test:e2e:python": "node ./test/e2e/python.mjs",
     "test:e2e:web": "node ./test/e2e/web.mjs",
     "verify-bundle": "node ./build/verify-bundle.mjs",
-    "vscode:prepublish": "npm run assets && npm run esbuild-base -- --minify --metafile=dist/extension.meta.json && npm run esbuild-worker -- --minify --metafile=dist/pyodide-worker.meta.json && npm run esbuild-web -- --minify --metafile=dist/web/extension.meta.json && npm run esbuild-web-worker -- --minify --metafile=dist/web/pyodide-worker.meta.json && node ./build/third-party-notices.mjs THIRD-PARTY-NOTICES.txt dist/extension.meta.json dist/pyodide-worker.meta.json dist/web/extension.meta.json dist/web/pyodide-worker.meta.json assets/python-licenses.txt assets/pyodide-licenses.txt && node ./build/minify-package-json.mjs",
+    "vscode:prepublish": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && npm run assets && npm run esbuild-base -- --minify --metafile=dist/extension.meta.json && npm run esbuild-worker -- --minify --metafile=dist/pyodide-worker.meta.json && npm run esbuild-web -- --minify --metafile=dist/web/extension.meta.json && npm run esbuild-web-worker -- --minify --metafile=dist/web/pyodide-worker.meta.json && node ./build/third-party-notices.mjs THIRD-PARTY-NOTICES.txt dist/extension.meta.json dist/pyodide-worker.meta.json dist/web/extension.meta.json dist/web/pyodide-worker.meta.json assets/python-licenses.txt assets/pyodide-licenses.txt && node ./build/minify-package-json.mjs",
     "watch:esbuild": "npm run esbuild-base -- --sourcemap --watch",
     "watch:esbuild-worker": "npm run esbuild-worker -- --sourcemap --watch"
   },

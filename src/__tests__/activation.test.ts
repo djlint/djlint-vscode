@@ -31,7 +31,9 @@ vi.mock("execa", async (importOriginal) => ({
   execa: vi.fn<typeof import("execa").execa>(),
 }));
 vi.mock("@vscode/python-environments", () => ({ EXTENSION_ID: "ms-python.vscode-python-envs" }));
-vi.mock("@vscode/python-extension", async () => import("./python-extension-mock.js"));
+vi.mock("@vscode/python-extension", async () => ({
+  default: await import("./python-extension-mock.js"),
+}));
 
 type Spawn = (
   exec: string,

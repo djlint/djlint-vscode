@@ -26,6 +26,14 @@ const WORKER = path.join(ROOT, "dist/pyodide-worker.cjs");
 const INDEX_URL = path.join(ROOT, "assets/pyodide");
 const TIMEOUT_MS = 180_000;
 
+/** @returns {string[]} The desktop extension and every chunk it imports. */
+function desktopExtensionFiles() {
+  const meta =
+    /** @type {{ outputs: Record<string, unknown> }} */
+    (JSON.parse(readFileSync("dist/extension.meta.json", "utf8")));
+  return Object.keys(meta.outputs);
+}
+
 const RUNTIME_FILES = [
   WORKER,
   INDEX_URL,
@@ -33,7 +41,7 @@ const RUNTIME_FILES = [
     ? []
     : [
         "THIRD-PARTY-NOTICES.txt",
-        "dist/extension.cjs",
+        ...desktopExtensionFiles(),
         "dist/web/extension.cjs",
         "dist/web/pyodide-worker.js",
       ].map((file) => path.join(ROOT, file))),
