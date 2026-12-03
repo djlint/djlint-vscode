@@ -55,24 +55,27 @@ for (const required of RUNTIME_FILES) {
   }
 }
 
-function assertBundledDjlintIsPinnedVersion() {
-  const pinned = /"djlint==(?<version>[^"]+)"/u.exec(readFileSync("pyproject.toml", "utf8"))
-    ?.groups?.["version"];
-  const lockPath = path.join(INDEX_URL, "pyodide-lock.json");
-  const lock =
-    /** @type {{ packages: Record<string, { version: string }> }} */
-    (JSON.parse(readFileSync(lockPath, "utf8")));
-  const bundled = lock.packages["djlint"]?.version;
-  if (bundled == null) {
-    throw new Error(`${lockPath} has no djlint`);
-  }
-  if (bundled !== pinned) {
-    throw new Error(`bundled djLint is ${bundled}, but pyproject.toml pins ${pinned}`);
-  }
-  console.log(`ok   bundled djLint is the pinned ${pinned}`);
-}
+const pinned = /"djlint==(?<version>[^"]+)"/u.exec(readFileSync("pyproject.toml", "utf8"))
+  ?.groups?.["version"];
 
-assertBundledDjlintIsPinnedVersion();
+/** @type {string[]} */
+const failures = [];
+
+/**
+ * @param {string} label
+ * @param {unknown} actual
+ * @param {unknown} expected
+ */
+function expect(label, actual, expected) {
+  const a = JSON.stringify(actual);
+  const e = JSON.stringify(expected);
+  if (a === e) {
+    console.log(`ok   ${label}`);
+  } else {
+    failures.push(label);
+    console.log(`FAIL ${label}\n  expected ${e}\n  actual   ${a}`);
+  }
+}
 
 const worker = new Worker(WORKER, { workerData: { indexURL: INDEX_URL } });
 /** @type {Map<number, (response: WorkerResponse) => void>} */
@@ -93,7 +96,7 @@ worker.on("message", (/** @type {WorkerResponse} */ response) => {
       break;
     }
     case "ready": {
-      console.log(`     bundled djLint ${response.version}`);
+      expect("bundled djLint is the version pyproject.toml pins", response.version, pinned);
       break;
     }
     case "result": {
@@ -149,25 +152,6 @@ async function call(mode, src, request = {}) {
     // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker thread, not a window
     worker.postMessage(message);
   });
-}
-
-/** @type {string[]} */
-const failures = [];
-
-/**
- * @param {string} label
- * @param {unknown} actual
- * @param {unknown} expected
- */
-function expect(label, actual, expected) {
-  const a = JSON.stringify(actual);
-  const e = JSON.stringify(expected);
-  if (a === e) {
-    console.log(`ok   ${label}`);
-  } else {
-    failures.push(label);
-    console.log(`FAIL ${label}\n  expected ${e}\n  actual   ${a}`);
-  }
 }
 
 const IMG = '<div><img src="x.png"></div>';

@@ -30,9 +30,9 @@ The Corresponding Source of that program is:
 
 - the source of the worker and the scripts that build the package, at
   https://github.com/djlint/djlint-vscode under the tag of this version;
-- the Python source of djLint and of the packages it uses, contained in the
-  wheels under assets/pyodide/, except the compiled parts of regex and PyYAML,
-  whose source is at https://pypi.org/project/regex/,
+- the Python source of djLint and of the packages it uses, contained in
+  assets/pyodide/packages.tar.xz, except the compiled parts of regex and
+  PyYAML, whose source is at https://pypi.org/project/regex/,
   https://pypi.org/project/PyYAML/ and https://github.com/yaml/libyaml;
 - the Pyodide source, at the location given in its section below.`;
 

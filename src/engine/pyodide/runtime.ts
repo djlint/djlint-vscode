@@ -23,6 +23,8 @@ interface WorkerHost {
   indexURL: string;
   importPyodide: () => Promise<{ loadPyodide: typeof loadPyodide }>;
   listen: (listener: (request: WorkerRequest) => void) => void;
+  // The bytes of a file in indexURL.
+  read: (file: string) => Promise<Uint8Array>;
   send: (response: WorkerResponse) => void;
   toGuestPath: (pyodide: PyodideAPI, hostPath: string) => string;
 }
@@ -41,11 +43,17 @@ export function serve(host: WorkerHost): void {
     host.send({ level: "warn", line, type: "log" });
   }
 
-  async function boot(): Promise<Runtime> {
-    const { indexURL } = host;
+  async function loadRuntime(): Promise<PyodideAPI> {
     const module = await host.importPyodide();
-    const pyodide = await module.loadPyodide({ indexURL, stderr: logWarning, stdout: logDebug });
-    await pyodide.loadPackage("djlint", { errorCallback: logWarning, messageCallback: logDebug });
+    return module.loadPyodide({ indexURL: host.indexURL, stderr: logWarning, stdout: logDebug });
+  }
+
+  async function boot(): Promise<Runtime> {
+    // The archive of djLint and the packages it needs, read while Pyodide loads.
+    const [pyodide, packages] = await Promise.all([loadRuntime(), host.read("packages.tar.xz")]);
+    const sitePackages = pyodide.runPython("import site; site.getsitepackages()[0]") as string;
+    pyodide.unpackArchive(packages, "xztar", { extractDir: sitePackages });
+    pyodide.runPython("import importlib; importlib.invalidate_caches()");
     pyodide.runPython(GLUE);
     const version = pyodide.runPython(
       'import importlib.metadata; importlib.metadata.version("djlint")',

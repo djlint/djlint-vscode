@@ -28,6 +28,13 @@ self.addEventListener<WorkerData>(
           listener(data);
         });
       },
+      read: async (file) => {
+        const response = await fetch(`${indexURL}${file}`);
+        if (!response.ok) {
+          throw new Error(`${response.url}: ${response.status} ${response.statusText}`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      },
       send: (response) => {
         self.postMessage(response);
       },
