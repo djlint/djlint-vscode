@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.5. In a template tag written over several lines, the lines after a nested list, dict or call go back to its level even when the line that closes it starts with something else, as `"c"],` does.
+
 ## [2026.12.1] - 2026-12-03
 
 - The extension is about 200 KB smaller to download. djLint and the Python packages it uses come in one archive compressed with zstd, without the test suites some of those packages ship, so VS Code for the Web downloads them in one request instead of ten. The bundled djLint also starts about 60 ms faster, since unpacking one archive takes less time than installing nine wheels.
