@@ -76,7 +76,7 @@ def main() -> None:
     Path(output).write_bytes(
         (
             "Licenses of djLint and the Python packages it uses, bundled in"
-            " assets/pyodide/packages.tar.xz.\n\n" + "\n".join(sections)
+            " assets/pyodide/packages.zip.zst.\n\n" + "\n".join(sections)
         ).encode()
     )
 
