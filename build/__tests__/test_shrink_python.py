@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import tarfile
 import zipfile
 from typing import TYPE_CHECKING
 
@@ -108,10 +109,22 @@ def record_hash(data: bytes) -> str:
     return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
 
 
-def test_shrink_wheel_updates_the_record(tmp_path: Path) -> None:
+def read_tar_xz(path: Path) -> dict[str, bytes]:
+    files = {}
+    with tarfile.open(path) as archive:
+        for member in archive.getmembers():
+            file = archive.extractfile(member)
+            assert file is not None
+            files[member.name] = file.read()
+    return files
+
+
+def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
     metadata = b"Metadata-Version: 2.4\nName: pkg\nVersion: 1.0\n"
+    test = b"def test() -> None:\n    pass\n"
     record = (
         f"pkg/__init__.py,{record_hash(MODULE)},{len(MODULE)}\n"
+        f"pkg/tests/test_pkg.py,{record_hash(test)},{len(test)}\n"
         f"pkg-1.0.dist-info/METADATA,{record_hash(metadata)},{len(metadata)}\n"
         "pkg-1.0.dist-info/RECORD,,\n"
     )
@@ -119,19 +132,41 @@ def test_shrink_wheel_updates_the_record(tmp_path: Path) -> None:
         tmp_path / "pkg-1.0-py3-none-any.whl",
         {
             "pkg/__init__.py": MODULE,
+            "pkg/tests/test_pkg.py": test,
             "pkg-1.0.dist-info/METADATA": metadata,
             "pkg-1.0.dist-info/RECORD": record.encode(),
         },
     )
+    # Ships a copy of pkg, as cssbeautifier does of jsbeautifier.
+    other = make_zip(
+        tmp_path / "other-1.0-py3-none-any.whl",
+        {"other.py": b"# Comment.\nY = 2\n", "pkg/__init__.py": MODULE},
+    )
+    packages = tmp_path / "packages.tar.xz"
 
-    shrink_python.shrink_wheel(wheel)
+    shrink_python.pack_wheels(packages, [wheel, other])
 
     minified = shrink_python.minify(MODULE)
-    with zipfile.ZipFile(wheel) as archive:
-        assert archive.read("pkg/__init__.py") == minified
-        assert archive.read("pkg-1.0.dist-info/METADATA") == metadata
-        assert archive.read("pkg-1.0.dist-info/RECORD").decode() == (
+    assert read_tar_xz(packages) == {
+        "other.py": b"Y=2",
+        "pkg/__init__.py": minified,
+        "pkg-1.0.dist-info/METADATA": metadata,
+        "pkg-1.0.dist-info/RECORD": (
             f"pkg/__init__.py,{record_hash(minified)},{len(minified)}\n"
             f"pkg-1.0.dist-info/METADATA,{record_hash(metadata)},{len(metadata)}\n"
             "pkg-1.0.dist-info/RECORD,,\n"
-        )
+        ).encode(),
+    }
+
+
+def test_pack_wheels_stops_when_wheels_ship_different_files(tmp_path: Path) -> None:
+    first = make_zip(tmp_path / "a-1.0-py3-none-any.whl", {"shared.py": b"X = 1\n"})
+    second = make_zip(tmp_path / "b-1.0-py3-none-any.whl", {"shared.py": b"X = 2\n"})
+    packages = tmp_path / "packages.tar.xz"
+
+    with pytest.raises(
+        SystemExit, match=r"b-1\.0-py3-none-any\.whl and an earlier wheel ship different shared\.py"
+    ):
+        shrink_python.pack_wheels(packages, [first, second])
+
+    assert not packages.exists()

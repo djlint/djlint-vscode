@@ -107,6 +107,7 @@ def test_writes_every_wheel_in_order(tmp_path: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(sys, "argv", ["wheel_licenses.py", str(output), str(second), str(first)])
     wheel_licenses.main()
     assert output.read_bytes().decode() == (
-        "Licenses of djLint and the Python packages it uses, bundled as wheels under"
-        f" assets/pyodide/.\n\n{RULE}\naaa 1.0 (MIT)\n\na\n\n{RULE}\nzzz 1.0 (MIT)\n\nz\n"
+        "Licenses of djLint and the Python packages it uses, bundled in"
+        " assets/pyodide/packages.tar.xz.\n\n"
+        f"{RULE}\naaa 1.0 (MIT)\n\na\n\n{RULE}\nzzz 1.0 (MIT)\n\nz\n"
     )

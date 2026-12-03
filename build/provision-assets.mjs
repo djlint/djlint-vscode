@@ -1,9 +1,11 @@
-// Assembles assets/pyodide/: the Pyodide runtime, djLint and what djLint needs,
-// every file verified against its sha256, plus the licenses of all of it.
+// Assembles assets/pyodide/: the Pyodide runtime, and djLint and what djLint
+// needs packed into one archive, every file verified against its sha256, plus
+// the licenses of all of it.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -11,13 +13,7 @@ import { download } from "./download.mjs";
 import { pyodideLicenses } from "./pyodide-licenses.mjs";
 
 /**
- * @typedef {{
- *   file_name: string,
- *   version: string,
- *   sha256: string,
- *   depends: string[],
- *   [key: string]: unknown,
- * }} LockEntry
+ * @typedef {{ file_name: string, version: string, sha256: string }} LockEntry
  * @typedef {{
  *   info: { python: string },
  *   packages: Record<string, LockEntry>,
@@ -28,6 +24,8 @@ import { pyodideLicenses } from "./pyodide-licenses.mjs";
 
 const PYTHON_LICENSES = "assets/python-licenses.txt";
 const OUT = "assets/pyodide";
+// The wheels, until they're packed into OUT.
+const WHEELS = mkdtempSync(path.join(tmpdir(), "djlint-wheels-"));
 
 const PYODIDE_DIR = path.dirname(createRequire(import.meta.url).resolve("pyodide/package.json"));
 const PYODIDE_VERSION =
@@ -143,7 +141,7 @@ async function downloadVerified(url, name, expectedSha) {
   if (actual !== expectedSha) {
     throw new Error(`sha256 mismatch for ${name}: expected ${expectedSha}, got ${actual}`);
   }
-  writeFileSync(`${OUT}/${name}`, buf);
+  writeFileSync(`${WHEELS}/${name}`, buf);
 }
 
 // PyPI's JSON API is cached, so for a release minutes old it can still list
@@ -154,7 +152,7 @@ const PYPI_RETRY_DELAY_MS = 30_000;
 /**
  * @param {string} pkg
  * @param {{ version: string, hashes: string[] }} pin
- * @returns {Promise<{ filename: string, sha: string }>}
+ * @returns {Promise<string>} The wheel's file name.
  */
 async function downloadPureWheelFromPypi(pkg, { hashes, version }) {
   for (let attempt = 1; ; attempt += 1) {
@@ -170,36 +168,13 @@ async function downloadPureWheelFromPypi(pkg, { hashes, version }) {
     );
     if (wheel) {
       await downloadVerified(wheel.url, wheel.filename, wheel.digests.sha256);
-      return { filename: wheel.filename, sha: wheel.digests.sha256 };
+      return wheel.filename;
     }
     if (attempt === PYPI_ATTEMPTS) {
       throw new Error(`no pure-python wheel for ${pkg}==${version} on PyPI matches uv.lock`);
     }
     await sleep(PYPI_RETRY_DELAY_MS);
   }
-}
-
-/**
- * @param {string} name
- * @param {string} version
- * @param {string} fileName
- * @param {string} sha
- * @param {string[]} depends
- * @returns {LockEntry}
- */
-function lockEntry(name, version, fileName, sha, depends) {
-  return {
-    name,
-    version,
-    file_name: fileName,
-    install_dir: "site",
-    sha256: sha,
-    package_type: "package",
-    imports: [name],
-    depends,
-    unvendored_tests: false,
-    shared_library: false,
-  };
 }
 
 /**
@@ -269,21 +244,25 @@ function assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, pyt
  * @param {Closure} closure
  * @param {Pins} shipped
  * @param {string[]} dependencyNames
+ * @returns {Promise<string[]>} The file names of their wheels.
  */
 async function fetchDependencies(lock, closure, shipped, dependencyNames) {
+  /** @type {string[]} */
+  const wheels = [];
   for (const name of dependencyNames) {
     const shippedVersion = shipped.get(name);
     if (shippedVersion == null) {
       const pin = /** @type {{ version: string, hashes: string[] }} */ (closure.get(name));
-      const { filename, sha } = await downloadPureWheelFromPypi(name, pin);
-      lock.packages[name] = lockEntry(name, pin.version, filename, sha, []);
+      wheels.push(await downloadPureWheelFromPypi(name, pin));
       console.log(`+ ${name} ${pin.version} (from PyPI)`);
     } else {
       const { file_name: fileName, sha256: sha } = lockedPackage(lock, name);
       await downloadVerified(`${CDN}/${fileName}`, fileName, sha);
+      wheels.push(fileName);
       console.log(`= ${name} ${shippedVersion} (from Pyodide)`);
     }
   }
+  return wheels;
 }
 
 /**
@@ -299,7 +278,7 @@ function writePythonLicenses(wheels, python) {
       python,
       "build/wheel_licenses.py",
       PYTHON_LICENSES,
-      ...wheels.map((wheel) => `${OUT}/${wheel}`),
+      ...wheels.map((wheel) => `${WHEELS}/${wheel}`),
     ],
     { stdio: "inherit" },
   );
@@ -334,51 +313,37 @@ const shipped = new Map(
     .map((name) => [name, lockedPackage(lock, name).version]),
 );
 assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, python);
-await fetchDependencies(lock, closure, shipped, dependencyNames);
-
-const djlint = await downloadPureWheelFromPypi("djlint", djlintPin);
-lock.packages["djlint"] = lockEntry(
-  "djlint",
-  djlintVersion,
-  djlint.filename,
-  djlint.sha,
-  dependencyNames,
-);
-console.log(`+ djlint ${djlintVersion} (from PyPI)`);
-
-// The rest of Pyodide's package index points at files this bundle leaves out.
-const packages = Object.fromEntries(
-  ["djlint", ...dependencyNames].map((name) => [name, lockedPackage(lock, name)]),
-);
-// Shrunk, the wheels no longer match the hashes they were verified against, so
-// the index gets the new ones.
-runUv(
-  [
-    "run",
-    "--quiet",
-    // Keeps the project's .venv as it is.
-    "--isolated",
-    "--locked",
-    "--only-group",
-    "minify",
-    "--only-group",
-    "zopfli",
-    "--",
-    "python",
-    "build/shrink_python.py",
-    `${OUT}/python_stdlib.zip`,
-    ...Object.values(packages).map((entry) => `${OUT}/${entry.file_name}`),
-  ],
-  { stdio: "inherit" },
-);
-for (const entry of Object.values(packages)) {
-  entry.sha256 = sha256(readFileSync(`${OUT}/${entry.file_name}`));
+try {
+  const wheels = await fetchDependencies(lock, closure, shipped, dependencyNames);
+  wheels.push(await downloadPureWheelFromPypi("djlint", djlintPin));
+  console.log(`+ djlint ${djlintVersion} (from PyPI)`);
+  writePythonLicenses(wheels, python);
+  runUv(
+    [
+      "run",
+      "--quiet",
+      // Keeps the project's .venv as it is.
+      "--isolated",
+      "--locked",
+      "--only-group",
+      "minify",
+      "--only-group",
+      "zopfli",
+      "--",
+      "python",
+      "build/shrink_python.py",
+      `${OUT}/python_stdlib.zip`,
+      `${OUT}/packages.tar.xz`,
+      ...wheels.map((wheel) => `${WHEELS}/${wheel}`),
+    ],
+    { stdio: "inherit" },
+  );
+} finally {
+  rmSync(WHEELS, { recursive: true, force: true });
 }
-writeFileSync(`${OUT}/pyodide-lock.json`, JSON.stringify({ ...lock, packages }));
-writePythonLicenses(
-  Object.values(packages).map((entry) => entry.file_name),
-  python,
-);
+// Pyodide loads a lock file as it starts and checks it's for its ABI. The
+// worker unpacks the packages itself, so the lock file lists none.
+writeFileSync(`${OUT}/pyodide-lock.json`, JSON.stringify({ ...lock, packages: {} }));
 writeFileSync("assets/pyodide-licenses.txt", await pyodideLicenses(PYODIDE_VERSION));
 
 console.log(`\nassembled offline Pyodide assets in ${OUT}`);

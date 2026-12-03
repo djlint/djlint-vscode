@@ -1,11 +1,17 @@
-"""Make the Python of the bundle smaller: Pyodide's standard library and the wheels.
+"""Make the Python of the bundle smaller: Pyodide's standard library and the packages.
 
-Usage: python shrink_python.py PYTHON_STDLIB_ZIP WHEEL...
+Usage: python shrink_python.py PYTHON_STDLIB_ZIP PACKAGES_TAR_XZ WHEEL...
 
-Each archive is rewritten in place, with Zopfli. Its modules lose comments,
-docstrings and layout. Nothing else in them changes, so they run as under
-`python -OO` with asserts kept, and a traceback still names the functions,
-though no longer the lines of the source.
+The standard library is rewritten in place, with Zopfli. The wheels are packed
+into one tar archive compressed with xz, which the worker unpacks into
+site-packages: it comes out smaller than the wheels one by one, in the VSIX and
+on the web, where it's one download instead of one per wheel. Their modules
+lose comments, docstrings and layout. Nothing else in them changes, so they run
+as under `python -OO` with asserts kept, and a traceback still names the
+functions, though no longer the lines of the source.
+
+The packages leave out the test suites some of them ship, and a file that more
+than one wheel ships goes in once (cssbeautifier ships all of jsbeautifier).
 
 The standard library also loses what no djLint rule would import: tools that
 nothing imports from code (the profilers, pydoc, trace, tabnanny, pickletools
@@ -21,9 +27,11 @@ import csv
 import hashlib
 import importlib.util
 import io
+import lzma
 import sys
+import tarfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import python_minifier
 
@@ -84,8 +92,8 @@ def shrink_stdlib(stdlib: Path) -> None:
     rewrite(stdlib, edit)
 
 
-def _record(record: bytes, changed: dict[str, bytes]) -> bytes:
-    rows = list(csv.reader(io.StringIO(record.decode())))
+def _record(record: bytes, files: dict[str, bytes], changed: dict[str, bytes]) -> bytes:
+    rows = [row for row in csv.reader(io.StringIO(record.decode())) if row[0] in files]
     for row in rows:
         data = changed.get(row[0])
         if data is not None:
@@ -96,26 +104,36 @@ def _record(record: bytes, changed: dict[str, bytes]) -> bytes:
     return out.getvalue().encode()
 
 
-def shrink_wheel(wheel: Path) -> None:
-    with zipfile.ZipFile(wheel) as archive:
-        minified = {
-            name: minify(archive.read(name)) for name in archive.namelist() if name.endswith(".py")
-        }
-
-    # RECORD has the hashes and sizes of the files, so it gets the new ones.
-    def edit(name: str, data: bytes) -> bytes:
-        if name.endswith(".dist-info/RECORD"):
-            return _record(data, minified)
-        return minified.get(name, data)
-
-    rewrite(wheel, edit)
+def pack_wheels(out: Path, wheels: list[Path]) -> None:
+    packed: dict[str, bytes] = {}
+    for wheel in wheels:
+        with zipfile.ZipFile(wheel) as archive:
+            files = {
+                name: archive.read(name)
+                for name in archive.namelist()
+                if not name.endswith("/") and "tests" not in PurePosixPath(name).parent.parts
+            }
+        minified = {name: minify(data) for name, data in files.items() if name.endswith(".py")}
+        files |= minified
+        for name, data in files.items():
+            # RECORD has the hashes and sizes of the files, so it gets the new ones.
+            final = _record(data, files, minified) if name.endswith(".dist-info/RECORD") else data
+            if packed.setdefault(name, final) != final:
+                msg = f"{wheel} and an earlier wheel ship different {name}"
+                raise SystemExit(msg)
+    tar = io.BytesIO()
+    with tarfile.open(fileobj=tar, mode="w") as archive:
+        for name, data in packed.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    out.write_bytes(lzma.compress(tar.getvalue(), preset=9 | lzma.PRESET_EXTREME))
 
 
 def main() -> None:
-    stdlib, *wheels = sys.argv[1:]
+    stdlib, packages, *wheels = sys.argv[1:]
     shrink_stdlib(Path(stdlib))
-    for wheel in wheels:
-        shrink_wheel(Path(wheel))
+    pack_wheels(Path(packages), [Path(wheel) for wheel in wheels])
 
 
 if __name__ == "__main__":

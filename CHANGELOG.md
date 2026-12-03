@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The extension is about 230 KB smaller to download. djLint and the Python packages it uses come in one archive compressed with xz, without the test suites some of those packages ship, so VS Code for the Web downloads them in one request instead of ten.
+
 ## [2026.12.0] - 2026-12-03
 
 - On the desktop, the extension loads about a tenth of its code when VS Code starts. The code that runs your djLint and the code that runs the bundled one each load the first time they're needed.

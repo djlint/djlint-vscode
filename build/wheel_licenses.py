@@ -75,8 +75,8 @@ def main() -> None:
     sections = sorted(section(Path(wheel)) for wheel in wheels)
     Path(output).write_bytes(
         (
-            "Licenses of djLint and the Python packages it uses, bundled as"
-            " wheels under assets/pyodide/.\n\n" + "\n".join(sections)
+            "Licenses of djLint and the Python packages it uses, bundled in"
+            " assets/pyodide/packages.tar.xz.\n\n" + "\n".join(sections)
         ).encode()
     )
 

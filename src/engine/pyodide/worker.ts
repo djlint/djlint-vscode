@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
@@ -63,6 +64,11 @@ serve({
     port.on("message", (request: WorkerRequest) => {
       listener(request);
     });
+  },
+  // A plain Uint8Array over the Buffer: Pyodide takes no Buffer.
+  read: async (file) => {
+    const { buffer, byteLength, byteOffset } = await readFile(path.join(indexURL, file));
+    return new Uint8Array(buffer, byteOffset, byteLength);
   },
   send: (response) => {
     port.postMessage(response);
