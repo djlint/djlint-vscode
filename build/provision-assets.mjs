@@ -350,6 +350,30 @@ console.log(`+ djlint ${djlintVersion} (from PyPI)`);
 const packages = Object.fromEntries(
   ["djlint", ...dependencyNames].map((name) => [name, lockedPackage(lock, name)]),
 );
+// Shrunk, the wheels no longer match the hashes they were verified against, so
+// the index gets the new ones.
+runUv(
+  [
+    "run",
+    "--quiet",
+    // Keeps the project's .venv as it is.
+    "--isolated",
+    "--locked",
+    "--only-group",
+    "minify",
+    "--only-group",
+    "zopfli",
+    "--",
+    "python",
+    "build/shrink_python.py",
+    `${OUT}/python_stdlib.zip`,
+    ...Object.values(packages).map((entry) => `${OUT}/${entry.file_name}`),
+  ],
+  { stdio: "inherit" },
+);
+for (const entry of Object.values(packages)) {
+  entry.sha256 = sha256(readFileSync(`${OUT}/${entry.file_name}`));
+}
 writeFileSync(`${OUT}/pyodide-lock.json`, JSON.stringify({ ...lock, packages }));
 writePythonLicenses(
   Object.values(packages).map((entry) => entry.file_name),

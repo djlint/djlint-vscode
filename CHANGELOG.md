@@ -4,6 +4,7 @@
 
 - On the desktop, the extension loads about a tenth of its code when VS Code starts. The code that runs your djLint and the code that runs the bundled one each load the first time they're needed.
 - Bundle djLint 1.54.3, which loads fewer Python modules.
+- The extension is about 1.8 MB smaller to download, a quarter of its size. Its archives are compressed better, and the bundled Python comes without comments and docstrings, as under `python -OO`. It also leaves out the profilers, `pydoc` and similar tools, and the clients and servers of network protocols such as FTP and SMTP, which need sockets it doesn't have, so a `python_module` rule can't import those modules there.
 
 ## [2026.11.22] - 2026-11-30
 
