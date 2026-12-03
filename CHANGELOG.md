@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- The extension is about 200 KB smaller to download. djLint and the Python packages it uses come in one archive compressed with zstd, without the test suites some of those packages ship, so VS Code for the Web downloads them in one request instead of ten. Unpacking it adds about 50 ms to the start of the bundled djLint.
+- The extension is about 200 KB smaller to download. djLint and the Python packages it uses come in one archive compressed with zstd, without the test suites some of those packages ship, so VS Code for the Web downloads them in one request instead of ten. The bundled djLint also starts about 60 ms faster, since unpacking one archive takes less time than installing ten wheels.
 
 ## [2026.12.0] - 2026-12-03
 

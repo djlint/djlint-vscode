@@ -65,8 +65,9 @@ function minifyPython(source) {
       "--",
       "python",
       "build/minify_python.py",
-      // The worker calls run() by its name.
+      // The worker calls run() and unpack() by their names.
       "run",
+      "unpack",
     ],
     { encoding: "utf8", input: source, stdio: ["pipe", "pipe", "inherit"] },
   );

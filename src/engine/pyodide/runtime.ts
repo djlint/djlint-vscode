@@ -2,6 +2,7 @@ import type { loadPyodide, PyodideAPI } from "pyodide";
 
 import GLUE from "./glue.py";
 import type { RunRequest, RunResponse, WorkerRequest, WorkerResponse } from "./protocol.js";
+import UNPACK from "./unpack.py";
 
 type Run = (
   mode: string,
@@ -30,26 +31,6 @@ interface WorkerHost {
 }
 
 const PACKAGES = "/tmp/packages.zip.zst";
-// Unpacks the packages into site-packages, leaving nothing behind in the namespace glue.py runs in.
-// Pyodide's unpackArchive takes no zip compressed whole.
-const UNPACK = `
-def _unpack():
-    import importlib
-    import io
-    import site
-    import zipfile
-    from compression import zstd
-    from pathlib import Path
-
-    archive = Path("${PACKAGES}")
-    with zipfile.ZipFile(io.BytesIO(zstd.decompress(archive.read_bytes()))) as packages:
-        packages.extractall(site.getsitepackages()[0])
-    archive.unlink()
-    importlib.invalidate_caches()
-
-_unpack()
-del _unpack
-`;
 
 // After a fatal error, Pyodide makes no promises about anything it runs next.
 function isFatal(e: unknown): boolean {
@@ -74,7 +55,14 @@ export function serve(host: WorkerHost): void {
     // The archive of djLint and the packages it needs, read while Pyodide loads.
     const [pyodide, packages] = await Promise.all([loadRuntime(), host.read("packages.zip.zst")]);
     pyodide.FS.writeFile(PACKAGES, packages);
-    pyodide.runPython(UNPACK);
+    // In a namespace of its own, so that none of it stays where glue.py runs.
+    const namespace: unknown = pyodide.toPy({});
+    if (!(namespace instanceof pyodide.ffi.PyDict)) {
+      throw new TypeError("toPy gave no dict");
+    }
+    pyodide.runPython(UNPACK, { globals: namespace });
+    namespace.get("unpack")(PACKAGES);
+    namespace.destroy();
     pyodide.runPython(GLUE);
     const version = pyodide.runPython(
       'import importlib.metadata; importlib.metadata.version("djlint")',
