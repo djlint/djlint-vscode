@@ -333,7 +333,7 @@ try {
       "python",
       "build/shrink_python.py",
       `${OUT}/python_stdlib.zip`,
-      `${OUT}/packages.tar.xz`,
+      `${OUT}/packages.zip.zst`,
       ...wheels.map((wheel) => `${WHEELS}/${wheel}`),
     ],
     { stdio: "inherit" },

@@ -1,11 +1,13 @@
 """Make the Python of the bundle smaller: Pyodide's standard library and the packages.
 
-Usage: python shrink_python.py PYTHON_STDLIB_ZIP PACKAGES_TAR_XZ WHEEL...
+Usage: python shrink_python.py PYTHON_STDLIB_ZIP PACKAGES_ZIP_ZST WHEEL...
 
 The standard library is rewritten in place, with Zopfli. The wheels are packed
-into one tar archive compressed with xz, which the worker unpacks into
-site-packages: it comes out smaller than the wheels one by one, in the VSIX and
-on the web, where it's one download instead of one per wheel. Their modules
+into one stored zip archive compressed whole with zstd, which the worker
+unpacks into site-packages: it comes out smaller than the wheels one by one, in
+the VSIX and on the web, where it's one download instead of one per wheel. In
+Pyodide, a zip unpacks in under half the time a tar takes, and zstd
+decompresses faster than xz, whose archive is only 6% smaller. Their modules
 lose comments, docstrings and layout. Nothing else in them changes, so they run
 as under `python -OO` with asserts kept, and a traceback still names the
 functions, though no longer the lines of the source.
@@ -27,10 +29,9 @@ import csv
 import hashlib
 import importlib.util
 import io
-import lzma
 import sys
-import tarfile
 import zipfile
+from compression import zstd
 from pathlib import Path, PurePosixPath
 
 import python_minifier
@@ -121,13 +122,14 @@ def pack_wheels(out: Path, wheels: list[Path]) -> None:
             if packed.setdefault(name, final) != final:
                 msg = f"{wheel} and an earlier wheel ship different {name}"
                 raise SystemExit(msg)
-    tar = io.BytesIO()
-    with tarfile.open(fileobj=tar, mode="w") as archive:
-        for name, data in packed.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            archive.addfile(info, io.BytesIO(data))
-    out.write_bytes(lzma.compress(tar.getvalue(), preset=9 | lzma.PRESET_EXTREME))
+    stored = io.BytesIO()
+    with zipfile.ZipFile(stored, "w") as archive:
+        # Files of a kind together compress better.
+        for name in sorted(packed, key=lambda name: (PurePosixPath(name).suffix, name)):
+            archive.writestr(zipfile.ZipInfo(name), packed[name])
+    out.write_bytes(
+        zstd.compress(stored.getvalue(), options={zstd.CompressionParameter.compression_level: 19})
+    )
 
 
 def main() -> None:

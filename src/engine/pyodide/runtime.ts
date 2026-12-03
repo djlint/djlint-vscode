@@ -2,6 +2,7 @@ import type { loadPyodide, PyodideAPI } from "pyodide";
 
 import GLUE from "./glue.py";
 import type { RunRequest, RunResponse, WorkerRequest, WorkerResponse } from "./protocol.js";
+import UNPACK from "./unpack.py";
 
 type Run = (
   mode: string,
@@ -29,6 +30,8 @@ interface WorkerHost {
   toGuestPath: (pyodide: PyodideAPI, hostPath: string) => string;
 }
 
+const PACKAGES = "/tmp/packages.zip.zst";
+
 // After a fatal error, Pyodide makes no promises about anything it runs next.
 function isFatal(e: unknown): boolean {
   return e instanceof Error && "pyodide_fatal_error" in e;
@@ -50,10 +53,16 @@ export function serve(host: WorkerHost): void {
 
   async function boot(): Promise<Runtime> {
     // The archive of djLint and the packages it needs, read while Pyodide loads.
-    const [pyodide, packages] = await Promise.all([loadRuntime(), host.read("packages.tar.xz")]);
-    const sitePackages = pyodide.runPython("import site; site.getsitepackages()[0]") as string;
-    pyodide.unpackArchive(packages, "xztar", { extractDir: sitePackages });
-    pyodide.runPython("import importlib; importlib.invalidate_caches()");
+    const [pyodide, packages] = await Promise.all([loadRuntime(), host.read("packages.zip.zst")]);
+    pyodide.FS.writeFile(PACKAGES, packages);
+    // In a namespace of its own, so that none of it stays where glue.py runs.
+    const namespace: unknown = pyodide.toPy({});
+    if (!(namespace instanceof pyodide.ffi.PyDict)) {
+      throw new TypeError("toPy gave no dict");
+    }
+    pyodide.runPython(UNPACK, { globals: namespace });
+    namespace.get("unpack")(PACKAGES);
+    namespace.destroy();
     pyodide.runPython(GLUE);
     const version = pyodide.runPython(
       'import importlib.metadata; importlib.metadata.version("djlint")',
