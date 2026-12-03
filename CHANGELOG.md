@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-04
+
 - Bundle djLint 1.54.5. In a template tag written over several lines, the lines after a nested list, dict or call go back to its level even when the line that closes it starts with something else, as `"c"],` does.
 
 ## [2026.12.1] - 2026-12-03
