@@ -40,10 +40,21 @@ def _dos_date_time(date_time: tuple[int, int, int, int, int, int]) -> tuple[int,
     return (year - 1980) << 9 | month << 5 | day, hour << 11 | minute << 5 | second // 2
 
 
-def rewrite(archive: Path, keep: Callable[[str], bool] = lambda _name: True) -> None:
-    """Deflate every entry of `archive` that `keep` takes, and drop the rest."""
+def _unchanged(_name: str, data: bytes) -> bytes:
+    return data
+
+
+def rewrite(archive: Path, edit: Callable[[str, bytes], bytes | None] = _unchanged) -> None:
+    """Deflate the entries of `archive` as `edit` returns them, given each name and content.
+
+    An entry it returns None for is dropped.
+    """
     with zipfile.ZipFile(archive) as source:
-        entries = [(info, source.read(info)) for info in source.infolist() if keep(info.filename)]
+        entries = [
+            (info, edited)
+            for info in source.infolist()
+            if (edited := edit(info.filename, source.read(info))) is not None
+        ]
     entry_data = bytearray()
     directory = bytearray()
     for info, data in entries:

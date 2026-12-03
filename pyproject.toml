@@ -17,7 +17,7 @@ dev = [
   "ruff==0.17.6",
   { include-group = "test" },
 ]
-# For build/minify_python.py.
+# For build/minify_python.py and build/shrink_python.py.
 minify = ["python-minifier==3.4.0"]
 test = [
   "pytest==9.2.0",
