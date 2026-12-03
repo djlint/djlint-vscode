@@ -48,7 +48,7 @@
   "browser": "./dist/web/extension.cjs",
   "scripts": {
     "assets": "node ./build/provision-assets.mjs",
-    "esbuild-base": "esbuild ./src/extension.ts --bundle --splitting --outdir=dist --chunk-names=chunks/[name]-[hash] --external:vscode --format=esm --platform=node --target=node22.20.0 --banner:js=\"const require = (await import('node:module')).createRequire(import.meta.url);\"",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --splitting --outdir=dist --external:vscode --format=esm --platform=node --target=node22.20.0 --banner:js=\"const require = (await import('node:module')).createRequire(import.meta.url);\"",
     "esbuild-web": "esbuild ./src/extension.web.ts --bundle --outfile=dist/web/extension.cjs --external:vscode --format=cjs --platform=browser --target=es2023 --alias:node:path=path-browserify",
     "esbuild-web-worker": "node ./build/esbuild-worker.mjs web",
     "esbuild-worker": "node ./build/esbuild-worker.mjs node",
