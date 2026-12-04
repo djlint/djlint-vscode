@@ -47,12 +47,16 @@ async function format(engine: LazyEngine): Promise<string> {
 describe(LazyEngine, () => {
   it("loads the engine on the first run, once for every run", async () => {
     const { engine, load, loaded } = makeLazy();
+
     expect(load).not.toHaveBeenCalled();
 
     const runs = [format(engine), engine.lint(document, config, liveToken())];
     loaded();
+
     await expect(Promise.all(runs)).resolves.toStrictEqual(["FORMATTED", []]);
+
     await format(engine);
+
     expect(load).toHaveBeenCalledOnce();
   });
 
@@ -63,6 +67,7 @@ describe(LazyEngine, () => {
 
     engine.dispose();
     await flush();
+
     expect(inner.dispose).toHaveBeenCalledOnce();
   });
 
@@ -71,7 +76,9 @@ describe(LazyEngine, () => {
     const engine = new LazyEngine(async () => {
       throw failure;
     });
+
     await expect(format(engine)).rejects.toBe(failure);
+
     engine.dispose();
     await flush();
   });
@@ -79,6 +86,7 @@ describe(LazyEngine, () => {
   it("loads nothing once disposed", async () => {
     const { engine, load } = makeLazy();
     engine.dispose();
+
     await expect(format(engine)).rejects.toBeInstanceOf(vscode.CancellationError);
     expect(load).not.toHaveBeenCalled();
   });
@@ -88,8 +96,11 @@ describe(LazyEngine, () => {
     const run = format(engine);
     engine.dispose();
     loaded();
+
     await expect(run).rejects.toBeInstanceOf(vscode.CancellationError);
+
     await flush();
+
     expect(inner.dispose).toHaveBeenCalledOnce();
   });
 });

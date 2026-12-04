@@ -106,6 +106,7 @@ describe("the extension", () => {
       setActiveDocument(document);
       await control.commands.get("djlint.toggleLinting")?.();
       await control.commands.get("djlint.toggleLintOnType")?.();
+
       expect(control.configurationUpdates).toMatchObject([
         { key: "enableLinting", overrideInLanguage: true, value: false },
         { key: "lintOnType", overrideInLanguage: true, value: true },
@@ -115,6 +116,7 @@ describe("the extension", () => {
     it("makes djLint the formatter of the active language", async () => {
       setActiveDocument(document);
       await control.commands.get("djlint.useAsFormatter")?.();
+
       expect(control.configurationUpdates).toMatchObject([
         { key: "editor.defaultFormatter", overrideInLanguage: true, value: "monosans.djlint" },
       ]);
@@ -123,11 +125,13 @@ describe("the extension", () => {
     it("changes no setting from a language command without an editor", async () => {
       await control.commands.get("djlint.toggleLinting")?.();
       await control.commands.get("djlint.useAsFormatter")?.();
+
       expect(control.configurationUpdates).toStrictEqual([]);
     });
 
     it("opens the settings of the extension", async () => {
       await control.commands.get("djlint.openSettings")?.();
+
       expect(control.executedCommands).toStrictEqual([
         { args: ["@ext:monosans.djlint"], id: "workbench.action.openSettings" },
       ]);
@@ -141,6 +145,7 @@ describe("the extension", () => {
       };
       await control.commands.get("djlint.showLogs")?.();
       await control.commands.get("djlint.showMenu")?.();
+
       expect(control.outputChannels[0]?.shownCount).toBe(1);
       expect(menus).toBe(1);
     });
@@ -213,6 +218,7 @@ describe("the extension", () => {
       await showWarning(warning, makeChannel());
       fire();
       await showWarning(warning, makeChannel());
+
       expect(control.shownWarnings).toStrictEqual([warning, warning]);
     });
 
@@ -220,6 +226,7 @@ describe("the extension", () => {
       await showWarning("djLint: before editor.tabSize", makeChannel());
       fireWorkspaceEvent("config", changeOf("editor.tabSize"));
       await showWarning("djLint: before editor.tabSize", makeChannel());
+
       expect(control.shownWarnings).toStrictEqual(["djLint: before editor.tabSize"]);
     });
 
@@ -261,7 +268,9 @@ describe("the extension", () => {
         activePath = "/other";
         fireEnvironmentChange();
         await flush();
+
         expect(update.mock.lastCall?.[2]).toBe("/other -m djlint");
+
         update.mockRestore();
       });
 
@@ -272,7 +281,9 @@ describe("the extension", () => {
         reset.mockClear();
         fireEnvironmentChange();
         await flush();
+
         expect(reset).not.toHaveBeenCalled();
+
         reset.mockRestore();
       });
     });
@@ -284,6 +295,7 @@ describe("the extension", () => {
       const before = lintRuns();
       control.commands.get("djlint.restart")?.();
       await flush();
+
       expect(lintRuns()).toBe(before + 1);
     });
   });
@@ -315,6 +327,7 @@ describe("the extension", () => {
     it("is constant for a change that is not ours", () => {
       const withNoDocuments = queriesFor(() => false, []);
       const withEight = queriesFor(() => false, documents);
+
       expect(withEight).toHaveLength(withNoDocuments.length);
       // The status item also follows which formatter a language uses.
       expect(new Set(withEight.map((query) => query.split(".")[0]))).toStrictEqual(
@@ -325,6 +338,7 @@ describe("the extension", () => {
     it("is constant for a setting that only picks which djLint runs", () => {
       const { affectsConfiguration } = changeOf("djlint.executablePath");
       const answer = (query: string): boolean => affectsConfiguration(query);
+
       expect(queriesFor(answer, documents)).toHaveLength(queriesFor(answer, []).length);
     });
   });
@@ -333,6 +347,7 @@ describe("the extension", () => {
     it("leaves only disposable subscriptions, which dispose cleanly", () => {
       const local = makeContext();
       activate(local);
+
       expect(
         local.subscriptions.every((subscription) => typeof subscription.dispose === "function"),
       ).toBe(true);

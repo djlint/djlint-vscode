@@ -175,6 +175,7 @@ describe(DjlintServer, () => {
         },
       ]);
     });
+
     await expect(
       server.format(makeDocument("/w/t.html", "<ul>\n</ul>"), {}, formattingOptions, liveToken()),
     ).resolves.toBe("<div>\n</div>");
@@ -184,6 +185,7 @@ describe(DjlintServer, () => {
     fake.handlers.set("textDocument/formatting", (request) => {
       fake.reply(request, null);
     });
+
     await expect(
       server.format(makeDocument("/w/t.html", "<p>x</p>"), {}, formattingOptions, liveToken()),
     ).resolves.toBe("<p>x</p>");
@@ -193,12 +195,15 @@ describe(DjlintServer, () => {
     onLint((request) => {
       fake.reply(request, { items: [{ message: "m", range: RANGE }] });
     });
+
     await expect(lint()).resolves.toStrictEqual([
       { code: "", column: 2, endColumn: 5, endLine: 2, isUtf16: true, line: 1, message: "m" },
     ]);
+
     onLint((request) => {
       fake.reply(request, {});
     });
+
     await expect(lint()).resolves.toStrictEqual([]);
   });
 
@@ -206,6 +211,7 @@ describe(DjlintServer, () => {
     fake.handlers.set("initialize", (request) => {
       fake.reply(request, {});
     });
+
     await expect(lint()).rejects.toThrow(
       "the language server is djLint of unknown version, not 1.49.0",
     );
@@ -216,11 +222,14 @@ describe(DjlintServer, () => {
       fake.send({ error: { code: -32_603, message: "boom" }, id });
     });
     const failed = lint();
+
     await expect(failed).rejects.toBeInstanceOf(ServerResponseError);
     await expect(failed).rejects.toThrow("boom");
+
     onLint((request) => {
       fake.reply(request, { items: [] });
     });
+
     await expect(lint()).resolves.toStrictEqual([]);
     expect(server.isClosed).toBe(false);
   });
@@ -229,6 +238,7 @@ describe(DjlintServer, () => {
     onLint(({ id }) => {
       fake.send({ error: { code: -32_800, message: "cancelled" }, id });
     });
+
     await expect(lint()).rejects.toBeInstanceOf(vscode.CancellationError);
   });
 
@@ -245,8 +255,11 @@ describe(DjlintServer, () => {
     const run = lint(source.token);
     await asked.promise;
     source.cancel();
+
     await expect(run).rejects.toBeInstanceOf(vscode.CancellationError);
+
     const lintId = fake.received.find(({ method }) => method === "textDocument/diagnostic")?.id;
+
     expect(fake.received).toContainEqual(
       expect.objectContaining({ method: "$/cancelRequest", params: { id: lintId } }),
     );
@@ -256,6 +269,7 @@ describe(DjlintServer, () => {
   it("sends nothing for a run cancelled before its turn", async () => {
     const source = new vscode.CancellationTokenSource();
     source.cancel();
+
     await expect(lint(source.token)).rejects.toBeInstanceOf(vscode.CancellationError);
     expect(fake.methods()).not.toContain("textDocument/didOpen");
   });
@@ -265,6 +279,7 @@ describe(DjlintServer, () => {
       fake.send({ id: 999, result: { items: [{ message: "stray", range: RANGE }] } });
       fake.reply(request, { items: [] });
     });
+
     await expect(lint()).resolves.toStrictEqual([]);
   });
 
@@ -284,6 +299,7 @@ describe(DjlintServer, () => {
       });
     });
     await lint();
+
     expect(channel.of("error")).toStrictEqual(["an error"]);
     expect(channel.of("warn")).toStrictEqual(["a warning"]);
     expect(channel.of("info")).toStrictEqual(["some info", "a log line"]);
@@ -299,6 +315,7 @@ describe(DjlintServer, () => {
     });
     await lint();
     await lint();
+
     expect(control.shownErrors).toStrictEqual(["bad config", "other"]);
   });
 
@@ -316,6 +333,7 @@ describe(DjlintServer, () => {
       fake.reply(request, { items: [] });
     });
     await lint();
+
     expect(control.shownErrors).toStrictEqual(["djLint failed: bad config"]);
     expect(control.shownWarnings).toStrictEqual([]);
     expect(channel.of("warn")).toStrictEqual(["Ignoring the setting max_line_lenght."]);
@@ -327,6 +345,7 @@ describe(DjlintServer, () => {
       fake.reply(request, { items: [] });
     });
     await lint();
+
     expect(control.shownErrors).toStrictEqual(["untyped"]);
     expect(control.shownWarnings).toStrictEqual([]);
   });
@@ -344,6 +363,7 @@ describe(DjlintServer, () => {
       fake.reply(request, { items: [] });
     });
     await lint();
+
     expect(control.shownErrors).toStrictEqual(["djLint: broken"]);
     expect(control.shownWarnings).toStrictEqual(["djLint: odd setting"]);
     expect(channel.of("info")).toStrictEqual(["djLint: some info", "djLint: a log line"]);
@@ -358,6 +378,7 @@ describe(DjlintServer, () => {
     await lint();
     forgetShownWarnings();
     await lint();
+
     expect(control.shownWarnings).toStrictEqual(["djLint: again", "djLint: again"]);
   });
 
@@ -368,6 +389,7 @@ describe(DjlintServer, () => {
       fake.reply(request, { items: [] });
     });
     await lint();
+
     expect(fake.received.filter(({ method }) => method == null)).toStrictEqual([
       { id: "ask", jsonrpc: "2.0", result: null },
     ]);
@@ -386,6 +408,7 @@ describe(DjlintServer, () => {
         log.length + answer.indexOf("😀") + 2,
       ]);
     });
+
     await expect(lint()).resolves.toMatchObject([{ code: "H025", message: "😀" }]);
     expect(channel.of("info")).toStrictEqual(["first"]);
   });
@@ -397,6 +420,7 @@ describe(DjlintServer, () => {
     onLint(() => {
       fake.stdout.write(raw);
     });
+
     await expect(lint()).rejects.toThrow("djLint's language server sent a bad message");
     expect(server.isClosed).toBe(true);
     expect(fake.isKilled).toBe(true);
@@ -406,6 +430,7 @@ describe(DjlintServer, () => {
     onLint(() => {
       fake.end();
     });
+
     await expect(lint()).rejects.toThrow("djLint's language server ended");
     expect(server.isClosed).toBe(true);
     await expect(lint()).rejects.toThrow("djLint's language server has ended");
@@ -415,6 +440,7 @@ describe(DjlintServer, () => {
     onLint(() => {
       fake.stdin.emit("error", new Error("EPIPE"));
     });
+
     await expect(lint()).rejects.toThrow("djLint's language server closed its input");
     expect(fake.isKilled).toBe(true);
   });
@@ -429,6 +455,7 @@ describe(DjlintServer, () => {
       const run = lint();
       await asked.promise;
       vi.advanceTimersByTime(RUN_TIMEOUT_MS);
+
       await expect(run).rejects.toThrow(
         "djLint's language server timed out on textDocument/diagnostic",
       );
@@ -442,6 +469,7 @@ describe(DjlintServer, () => {
     await lint();
     server.dispose();
     await fake.ended;
+
     expect(fake.methods().slice(-2)).toStrictEqual(["shutdown", "exit"]);
   });
 });

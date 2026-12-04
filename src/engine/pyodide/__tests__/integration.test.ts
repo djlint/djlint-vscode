@@ -131,6 +131,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       makeConfig(),
       liveToken(),
     );
+
     expect(diagnostics).toMatchObject([{ code: "H013", column: 5, line: 2 }]);
     expect(diagnostics[0]?.message).toContain("alt");
   });
@@ -149,6 +150,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         formattingOptions,
         liveToken(),
       );
+
       expect(bootLog.of("info").join()).toContain("bundled djLint");
     } finally {
       fresh.dispose();
@@ -163,6 +165,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       formattingOptions,
     };
     const named = formattingArgs.filter(({ vscodeName }) => vscodeName);
+
     expect(sentNames(formattingArgs, context)).toHaveLength(
       named.filter(({ isPath }) => !isPath).length,
     );
@@ -183,6 +186,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       document: makeDocument(DOCUMENT_PATH),
     };
     const named = lintingArgs.filter(({ vscodeName }) => vscodeName);
+
     expect(sentNames(lintingArgs, context)).toHaveLength(
       named.filter(({ isPath }) => !isPath).length,
     );
@@ -201,6 +205,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
 
     it("handles a document with the pragma", async () => {
       const pragma = "{# djlint:on #}\n";
+
       await expect(format(`${pragma}<div><p>hi</p></div>`, settings)).resolves.toBe(
         `${pragma}<div>\n    <p>hi</p>\n</div>\n`,
       );
@@ -220,6 +225,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       await lintCodes(DIRTY, { ignore: ["H999"] });
       await lintCodes(DIRTY, { ignore: ["H999"] });
       const warning = "ignore names H999, which is not a linter rule.";
+
       expect(control.shownWarnings).toStrictEqual([`djLint: ${warning}`]);
       expect(channel.of("warn")).toStrictEqual([`Warning: ${warning}`]);
     });
@@ -267,12 +273,14 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
 
     it("reads pyproject.toml beside the document", async () => {
       await write("pyproject.toml", "[tool.djlint]\nindent = 7\n");
+
       await expect(format(NESTED, {}, documentIn("t.html", NESTED))).resolves.toBe(indented(7));
     });
 
     it("reads pyproject.toml from a folder above the document", async () => {
       await write("pyproject.toml", '[tool.djlint]\nignore = "H013"\n');
       await write("templates/app/t.html", DIRTY);
+
       await expect(
         lintCodes(DIRTY, {}, documentIn("templates/app/t.html", DIRTY)),
       ).resolves.not.toContain("H013");
@@ -281,6 +289,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
     it("prefers the nearest project in a monorepo", async () => {
       await write("pyproject.toml", "[tool.djlint]\nindent = 7\n");
       await write("packages/a/pyproject.toml", "[tool.djlint]\nindent = 3\n");
+
       await expect(format(NESTED, {}, documentIn("packages/a/t.html", NESTED))).resolves.toBe(
         indented(3),
       );
@@ -290,13 +299,17 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       await write("pyproject.toml", '[tool.djlint]\nextend_exclude = "vendor"\n');
       await write("vendor/lib/t.html", NESTED);
       const document = documentIn("vendor/lib/t.html", NESTED);
+
       await expect(format(NESTED, {}, document)).resolves.toBe(NESTED);
+
       const dirty = documentIn("vendor/lib/t.html", DIRTY);
+
       await expect(lintCodes(DIRTY, {}, dirty)).resolves.toStrictEqual([]);
     });
 
     it("still formats a file beside what the project excludes", async () => {
       await write("pyproject.toml", '[tool.djlint]\nextend_exclude = "vendor"\n');
+
       await expect(format(NESTED, {}, documentIn("templates/t.html", NESTED))).resolves.toBe(
         indented(4),
       );
@@ -307,6 +320,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       await write(".gitignore", "generated/\n");
       await write("generated/t.html", NESTED);
       const document = documentIn("generated/t.html", NESTED);
+
       await expect(format(NESTED, { useGitignore: true }, document)).resolves.toBe(NESTED);
       await expect(format(NESTED, {}, document)).resolves.toBe(indented(4));
     });
@@ -347,6 +361,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
     it("reads a djlint.configuration path from the workspace root", async () => {
       await write("conf/djlint.json", '{ "indent": 5 }\n');
       await write("sub/t.html", NESTED);
+
       await expect(
         format(NESTED, { configuration: "conf/djlint.json" }, documentIn("sub/t.html", NESTED)),
       ).resolves.toBe(indented(5));
@@ -354,6 +369,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
 
     it("reads an absolute djlint.configuration path", async () => {
       await write("conf/djlint.toml", "indent = 6\n");
+
       await expect(
         format(
           NESTED,
@@ -368,6 +384,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         "conf/rules.yaml",
         "- rule:\n    name: H999\n    message: no marquee\n    flags: re.I\n    patterns:\n      - <marquee\n",
       );
+
       await expect(
         lintCodes(
           "<marquee>x</marquee>",
@@ -390,6 +407,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         "conf/module-rules.yaml",
         "- rule:\n    name: H998\n    message: custom\n    python_module: custom_rules.rule\n",
       );
+
       await expect(
         lintCodes(
           "<p>x</p>",
@@ -403,6 +421,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       const uri = vscode.Uri.parse("memfs://repo/app/templates/t.html");
       control.workspaceFolders = [{ uri: vscode.Uri.parse("memfs://repo/app") as never }];
       control.files = new Map([["memfs://repo/app/pyproject.toml", "[tool.djlint]\nindent = 5\n"]]);
+
       await expect(format(NESTED, {}, makeDocument(uri, NESTED))).resolves.toBe(indented(5));
     });
 
@@ -412,6 +431,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       control.files = new Map([
         ["memfs://repo/app/pyproject.toml", '[tool.djlint]\nextend_exclude = "vendor"\n'],
       ]);
+
       await expect(format(NESTED, {}, makeDocument(uri, NESTED))).resolves.toBe(NESTED);
     });
 
@@ -429,8 +449,11 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       );
       const lint = async (): Promise<string[]> =>
         lintCodes("<p>x</p>", { rules: "conf/fresh-rules.yaml" }, documentIn("t.html", "<p>x</p>"));
+
       await expect(lint()).resolves.toContain("H991");
+
       await write("fresh_rules/rule.py", rule("H992"));
+
       await expect(lint()).resolves.toContain("H992");
       expect(existsSync(path.join(root, "fresh_rules/__pycache__"))).toBe(false);
     });
@@ -454,12 +477,14 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       setTimeout(() => {
         doomed.dispose();
       }, 200);
+
       await expect(settle(pending)).resolves.toBe("rejected: Canceled");
     });
 
     it("refuses new work once disposed", async () => {
       const doomed = makeEngine();
       doomed.dispose();
+
       await expect(
         settle(doomed.lint(makeDocument(DOCUMENT_PATH, "<p>x</p>"), makeConfig(), liveToken())),
       ).resolves.toMatch(/^rejected:/u);
@@ -476,6 +501,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       setTimeout(() => {
         source.cancel();
       }, 200);
+
       await expect(settle(pending)).resolves.toMatch(/^rejected:/u);
       await expect(format("<div><p>hi</p></div>")).resolves.toContain("<p>hi</p>");
     });
@@ -490,6 +516,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         source.token,
       );
       source.cancel();
+
       await expect(queued).rejects.toBeInstanceOf(vscode.CancellationError);
       await expect(running).resolves.toContain("<p>");
     });
@@ -528,6 +555,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         worker.postMessage({ id: 2, type: "cancel" } satisfies WorkerRequest);
         worker.postMessage(run(3));
         await done.promise;
+
         expect(answered).toStrictEqual([1, 3]);
       } finally {
         await worker.terminate();
@@ -570,6 +598,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         formattingOptions,
         liveToken(),
       )) as unknown as [TextEditRecord];
+
       expect(edits).toHaveLength(1);
       expect(edits[0].newText).toContain('<img src="x.png">');
       expect(edits[0].range.end.line).toBe(document.lineCount - 1);
@@ -581,6 +610,7 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         source.token,
       );
       source.cancel();
+
       await expect(cancelled).resolves.toBeUndefined();
 
       const superseded = formatter.provideDocumentFormattingEdits(
@@ -593,8 +623,10 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
         formattingOptions,
         liveToken(),
       );
+
       await expect(superseded).resolves.toBeUndefined();
       await expect(newest).resolves.toHaveLength(1);
+
       formatter.dispose();
     });
 
@@ -604,17 +636,21 @@ describe.skipIf(!isBuilt)("the bundled djLint", { timeout: TIMEOUT_MS }, () => {
       control.documents = [document];
       const linter = new Linter(repositoryContext(), uiChannel, engines);
       linter.activate();
+
       await expect
         .poll(() => control.diagnostics.has(document.uri.toString()), { timeout: TIMEOUT_MS })
         .toBe(true);
+
       await flush();
 
       const [diagnostic] = control.diagnostics.get(
         document.uri.toString(),
       ) as readonly vscode.Diagnostic[] as [vscode.Diagnostic];
+
       expect(diagnostic.range.start.line).toBe(0);
       expect(diagnostic.code).toMatchObject({ value: "H013" });
       expect(diagnostic.severity).toBe(vscode.DiagnosticSeverity.Error);
+
       linter.dispose();
     });
   });

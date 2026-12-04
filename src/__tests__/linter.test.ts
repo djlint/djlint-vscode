@@ -81,9 +81,12 @@ describe(Linter, () => {
       vi.advanceTimersByTime(200);
       type();
       vi.advanceTimersByTime(200);
+
       expect(lint).not.toHaveBeenCalled();
+
       vi.advanceTimersByTime(100);
       await flush();
+
       expect(lint).toHaveBeenCalledOnce();
       expect(diagnosticsOf(document)).toHaveLength(1);
     });
@@ -98,12 +101,17 @@ describe(Linter, () => {
       linter.activate();
       fireWorkspaceEvent("save", document);
       await flush();
+
       expect(lint).toHaveBeenCalledOnce();
+
       type();
       vi.advanceTimersByTime(700);
+
       expect(lint).toHaveBeenCalledOnce();
+
       vi.advanceTimersByTime(100);
       await flush();
+
       expect(lint).toHaveBeenCalledTimes(2);
     });
 
@@ -117,6 +125,7 @@ describe(Linter, () => {
       type();
       vi.advanceTimersByTime(1000);
       await flush();
+
       expect(lint).toHaveBeenCalledTimes(2);
     });
 
@@ -127,6 +136,7 @@ describe(Linter, () => {
       linter.activate();
       type();
       vi.advanceTimersByTime(1000);
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -137,6 +147,7 @@ describe(Linter, () => {
       linter.activate();
       type();
       vi.advanceTimersByTime(1000);
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -146,6 +157,7 @@ describe(Linter, () => {
       linter.activate();
       fireWorkspaceEvent("change", { contentChanges: [], document });
       vi.advanceTimersByTime(1000);
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -157,6 +169,7 @@ describe(Linter, () => {
       fireWorkspaceEvent("save", document);
       vi.advanceTimersByTime(1000);
       await flush();
+
       expect(lint).toHaveBeenCalledOnce();
     });
 
@@ -167,6 +180,7 @@ describe(Linter, () => {
       type();
       fireWorkspaceEvent("close", document);
       vi.advanceTimersByTime(1000);
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -177,6 +191,7 @@ describe(Linter, () => {
       type();
       linter.dispose();
       vi.advanceTimersByTime(1000);
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -194,9 +209,12 @@ describe(Linter, () => {
       linter.activate();
       fireWorkspaceEvent("save", edited);
       await flush();
+
       expect(lint).toHaveBeenCalledOnce();
+
       vi.advanceTimersByTime(300);
       await flush();
+
       expect(lint).toHaveBeenCalledTimes(2);
     });
   });
@@ -212,6 +230,7 @@ describe(Linter, () => {
       const lint = vi.fn<DjlintEngine["lint"]>(async () => []);
       const linter = new Linter(makeContext(), makeChannel(), { engine: { lint } } as never);
       await linter.refreshAll();
+
       expect(lint).not.toHaveBeenCalled();
     });
   });
@@ -221,6 +240,7 @@ describe(Linter, () => {
       control.documents = [document];
       makeLinter(async () => [H013]).linter.activate();
       await flush();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
     });
 
@@ -236,6 +256,7 @@ describe(Linter, () => {
         return [];
       }).linter.activate();
       await flush();
+
       expect(order).toStrictEqual(["/w/onscreen.html", "/w/bg.html", "/w/bg2.html"]);
     });
 
@@ -244,10 +265,12 @@ describe(Linter, () => {
       const { calls, lint } = makeManualLint();
       makeLinter(lint).linter.activate();
       await flush();
+
       expect(calls).toHaveLength(1);
 
       calls[0]?.resolve([]);
       await flush();
+
       expect(calls).toHaveLength(2);
     });
 
@@ -260,6 +283,7 @@ describe(Linter, () => {
       linter.dispose();
       calls[0]?.resolve([]);
       await flush();
+
       expect(calls).toHaveLength(1);
     });
   });
@@ -280,6 +304,7 @@ describe(Linter, () => {
 
     it("uses a 0-based line and an empty range at the column", async () => {
       const { range } = await published();
+
       expect(range.start).toMatchObject({ character: 5, line: 2 });
       expect(range.end).toMatchObject({ character: 5, line: 2 });
     });
@@ -298,6 +323,7 @@ describe(Linter, () => {
       control.documents = [document];
       linter.activate();
       await flush();
+
       expect(runs).toBe(2);
       expect(diagnosticsOf(document)).toMatchObject([{ range: { start: { character: 2 } } }]);
     });
@@ -317,6 +343,7 @@ describe(Linter, () => {
     it("links the code to the rule's documentation", async () => {
       const { code } = await published();
       const { target, value } = code as { target: vscode.Uri; value: string };
+
       expect(value).toBe("H013");
       expect(target.toString()).toBe("https://djlint.com/docs/linter/#h013");
     });
@@ -374,14 +401,17 @@ describe(Linter, () => {
     it("clears them when linting is turned off, and republishes after", async () => {
       const { linter } = makeLinter(async () => [H013]);
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
 
       control.configuration = { enableLinting: false };
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toBeUndefined();
 
       control.configuration = { enableLinting: true };
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
     });
 
@@ -391,6 +421,7 @@ describe(Linter, () => {
       await linter.refreshAll();
       findings = [];
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toStrictEqual([]);
     });
 
@@ -401,16 +432,19 @@ describe(Linter, () => {
       await flush();
       calls[0]?.resolve([H013]);
       await flush();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
 
       fireWorkspaceEvent("save", document);
       await flush();
       fireWorkspaceEvent("close", document);
+
       expect(calls[1]?.token.isCancellationRequested).toBe(true);
       expect(diagnosticsOf(document)).toBeUndefined();
 
       calls[1]?.resolve([H013]);
       await flush();
+
       expect(diagnosticsOf(document)).toBeUndefined();
     });
 
@@ -425,6 +459,7 @@ describe(Linter, () => {
       });
       await linter.refreshAll();
       healthy = false;
+
       await expect(linter.refreshAll()).resolves.toBeUndefined();
       expect(diagnosticsOf(document)).toBeUndefined();
     });
@@ -449,11 +484,15 @@ describe(Linter, () => {
         status,
       );
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
+
       isCancelling = true;
       await linter.refreshAll();
+
       expect(diagnosticsOf(document)).toBeUndefined();
       expect(control.statusItems[0]?.text).toBe("djLint");
+
       status.dispose();
     });
 
@@ -472,10 +511,14 @@ describe(Linter, () => {
         status,
       );
       await linter.refreshAll();
+
       expect(control.statusItems[0]?.text).toBe("$(warning) djLint");
+
       control.configuration = { enableLinting: false, formatLanguages: ["html"] };
       await linter.refreshAll();
+
       expect(control.statusItems[0]?.text).toBe("djLint");
+
       status.dispose();
     });
   });
@@ -487,6 +530,7 @@ describe(Linter, () => {
       const lint = vi.fn<Lint>(async () => [H013]);
       const { channel, linter } = makeLinter(lint);
       await linter.refreshAll();
+
       expect(lint).not.toHaveBeenCalled();
       expect(control.diagnostics.size).toBe(0);
       expect(channel.of("debug")).toHaveLength(1);
@@ -496,6 +540,7 @@ describe(Linter, () => {
       const virtual = makeDocument(vscode.Uri.parse("vscode-vfs://github/o/r/a.html"));
       control.documents = [virtual];
       await makeLinter(async () => [H013]).linter.refreshAll();
+
       expect(diagnosticsOf(virtual)).toHaveLength(1);
     });
 
@@ -504,6 +549,7 @@ describe(Linter, () => {
       control.documents = [document];
       const lint = vi.fn<Lint>(async () => []);
       await makeLinter(lint).linter.refreshAll();
+
       expect(lint).not.toHaveBeenCalled();
     });
 
@@ -514,6 +560,7 @@ describe(Linter, () => {
       await flush();
       fireWorkspaceEvent("save", document);
       await flush();
+
       expect(lint).toHaveBeenCalledTimes(2);
     });
 
@@ -523,6 +570,7 @@ describe(Linter, () => {
       const lint = vi.fn<Lint>(async () => []);
       makeLinter(lint).linter.activate();
       await flush();
+
       expect(lint).not.toHaveBeenCalled();
     });
   });
@@ -580,6 +628,7 @@ describe(Linter, () => {
       await flush();
       calls[0]?.resolve([H013]);
       await flush();
+
       expect(diagnosticsOf(document)).toStrictEqual([]);
     });
 
@@ -592,6 +641,7 @@ describe(Linter, () => {
 
       calls[0]?.resolve([H013]);
       await flush();
+
       expect(diagnosticsOf(document)).toBeUndefined();
     });
 
@@ -606,6 +656,7 @@ describe(Linter, () => {
       await flush();
       calls[0]?.reject(new vscode.CancellationError());
       await flush();
+
       expect(diagnosticsOf(document)).toHaveLength(1);
     });
 
@@ -615,6 +666,7 @@ describe(Linter, () => {
       await flush();
       fireWorkspaceEvent("save", document);
       await flush();
+
       expect(calls[0]?.token.isCancellationRequested).toBe(true);
       expect(calls[1]?.token.isCancellationRequested).toBe(false);
     });
@@ -629,6 +681,7 @@ describe(Linter, () => {
       await linter.refreshAll();
       fireWorkspaceEvent("open", document);
       await flush();
+
       expect(lint).not.toHaveBeenCalled();
       expect(control.diagnostics.size).toBe(0);
     });
@@ -640,10 +693,12 @@ describe(Linter, () => {
       linter.activate();
       await flush();
       linter.dispose();
+
       expect(calls[0]?.token.isCancellationRequested).toBe(true);
 
       calls[0]?.resolve([H013]);
       await flush();
+
       expect(control.diagnostics.size).toBe(0);
     });
   });

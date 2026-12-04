@@ -42,6 +42,7 @@ const npmPython = "/project/node_modules/@djlint/linux-x64-gnu/python/bin/python
 describe(resolveDjlintCommand, () => {
   it("takes executablePath outright, probing nothing else", async () => {
     const { deps, probed } = makeDeps({ executablePath: "/bin/djlint" }, ["/bin/djlint"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec: "/bin/djlint",
       prefixArgs: [],
@@ -55,6 +56,7 @@ describe(resolveDjlintCommand, () => {
       { executablePath: "/typo/djlint", pythonPath: "/py" },
       ["/py"],
     );
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec: "/py",
       prefixArgs: ["-m", "djlint"],
@@ -66,6 +68,7 @@ describe(resolveDjlintCommand, () => {
 
   it("keeps an environment's launch args ahead of `-m djlint`", async () => {
     const { deps, probed } = makeDeps({ activeEnvironment: condaEnvironment }, ["conda"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec: "conda",
       prefixArgs: ["run", "-p", "/env", "-m", "djlint"],
@@ -76,6 +79,7 @@ describe(resolveDjlintCommand, () => {
 
   it("skips the environment entirely without a lookup (useVenv off)", async () => {
     const { deps, probed } = makeDeps({ activeEnvironment: null }, ["djlint"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec: "djlint",
       prefixArgs: [],
@@ -86,11 +90,13 @@ describe(resolveDjlintCommand, () => {
 
   it("skips an environment with no runnable command", async () => {
     const { deps } = makeDeps({ activeEnvironment: { command: null } }, ["djlint"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: "djlint" });
   });
 
   it("does not accept an interpreter without djLint", async () => {
     const { deps, probed } = makeDeps({ pythonPath: "/py-no-djlint" }, ["djlint"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: "djlint" });
     expect(probed).toStrictEqual(["/py-no-djlint -m djlint", "djlint"]);
   });
@@ -98,17 +104,20 @@ describe(resolveDjlintCommand, () => {
   it("does not report an environment that lacks djLint as misconfigured", async () => {
     const { deps, rejected } = makeDeps({ activeEnvironment: condaEnvironment }, ["djlint"]);
     await resolveDjlintCommand(deps);
+
     expect(rejected).toStrictEqual([]);
   });
 
   it("ignores whitespace around the configured paths", async () => {
     const { deps, probed } = makeDeps({ executablePath: "   ", pythonPath: "  /py  " }, ["/py"]);
     await resolveDjlintCommand(deps);
+
     expect(probed).toStrictEqual(["/py -m djlint"]);
   });
 
   it("runs the djlint npm package's Python, shut off from other Pythons", async () => {
     const { deps, probed } = makeDeps({ findNpmPython: async () => npmPython }, [npmPython]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec: npmPython,
       prefixArgs: NPM_PYTHON_ARGS,
@@ -127,12 +136,14 @@ describe(resolveDjlintCommand, () => {
       "conda",
       npmPython,
     ]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: "conda" });
     expect(lookups).toBe(0);
   });
 
   it("prefers the npm package over `djlint` on PATH", async () => {
     const { deps } = makeDeps({ findNpmPython: async () => npmPython }, ["djlint", npmPython]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: npmPython });
   });
 
@@ -146,6 +157,7 @@ describe(resolveDjlintCommand, () => {
       },
       [],
     );
+
     await expect(resolveDjlintCommand(deps)).rejects.toBeInstanceOf(DjlintUnavailableError);
     expect(probed).toStrictEqual([
       "/a",
@@ -164,6 +176,7 @@ describe(resolveDjlintCommand, () => {
     ["python3", ["-m", "djlint"]],
   ])("reaches %s when nothing before it works", async (exec, prefixArgs) => {
     const { deps } = makeDeps({}, [exec]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toStrictEqual({
       exec,
       prefixArgs,
@@ -173,12 +186,14 @@ describe(resolveDjlintCommand, () => {
 
   it("prefers python over python3, the one it has always run", async () => {
     const { deps, probed } = makeDeps({}, ["python3", "python"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: "python" });
     expect(probed).toStrictEqual(["djlint", "python -m djlint"]);
   });
 
   it("prefers `djlint` on PATH over a python on PATH", async () => {
     const { deps } = makeDeps({}, ["python3", "djlint"]);
+
     await expect(resolveDjlintCommand(deps)).resolves.toMatchObject({ exec: "djlint" });
   });
 });

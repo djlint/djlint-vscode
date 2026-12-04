@@ -19,11 +19,13 @@ describe(docsUrl, () => {
     ["pt-br", "https://djlint.com/pt-br/docs/linter/#h013"],
   ])("links to the docs in the display language %s", (language, url) => {
     control.language = language;
+
     expect(docsUrl("linter/#h013")).toBe(url);
   });
 
   it("links to the English docs in a language the site has no translation for", () => {
     control.language = "hu";
+
     expect(docsUrl("getting-started/")).toBe("https://djlint.com/docs/getting-started/");
   });
 });

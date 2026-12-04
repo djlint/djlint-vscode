@@ -105,6 +105,7 @@ describe.skipIf(installed.failed)("the installed djLint", { timeout: 60_000 }, (
       await writeFile(configuration, "");
       // A configuration file sends the run to the command line.
       await engine.lint(document, makeConfig({ configuration, ignore: ["H999"] }), liveToken());
+
       expect(control.shownWarnings).toStrictEqual([
         "djLint: ignore names H999, which is not a linter rule.",
       ]);
@@ -137,6 +138,7 @@ describe("a command that is not there", () => {
       makePythonEnvironments().environments,
       makeStatus(),
     );
+
     await expect(
       engine.lint(
         makeDocument(vscode.Uri.file(path.join(root, "t.html"))),
@@ -183,6 +185,7 @@ describe.runIf(process.platform === "win32")("a Windows wrapper", () => {
         makeConfig({ executablePath: path.join(root, name) }),
         liveToken(),
       );
+
       expect(status.update).toHaveBeenCalledOnce();
     },
   );
@@ -218,6 +221,7 @@ describe.skipIf(process.platform === "win32")("a version manager's shim", () => 
 
   it("gets the version it picks in each folder", async () => {
     expect.assertions(2);
+
     resetVscode();
     setWorkspaceFolders(root);
     const status = makeStatus();
@@ -230,6 +234,7 @@ describe.skipIf(process.platform === "win32")("a version manager's shim", () => 
       const document = makeDocument(vscode.Uri.file(path.join(root, version, "t.html")));
       // oxlint-disable-next-line no-await-in-loop -- the order is the point
       await engine.lint(document, makeConfig(), liveToken());
+
       expect(vi.mocked(status.update).mock.lastCall?.[1]).toBe(version);
     }
   });

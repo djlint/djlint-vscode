@@ -41,6 +41,7 @@ describe(findNpmPython, () => {
   it("finds the Python of a hoisted install, as npm, Yarn and Bun lay it out", async () => {
     await installDjlint(path.join(project, "node_modules"), "python/bin/python3");
     const platform = await npmPlatformPackage();
+
     await expect(findNpmPython(project)).resolves.toBe(
       path.join(project, "node_modules", ...platform.split("/"), "python", "bin", "python3"),
     );
@@ -50,6 +51,7 @@ describe(findNpmPython, () => {
     await installDjlint(path.join(project, "node_modules"), "python/python.exe");
     const templates = path.join(project, "app", "templates");
     await mkdir(templates, { recursive: true });
+
     await expect(findNpmPython(templates)).resolves.toMatch(/python\.exe$/u);
   });
 
@@ -63,6 +65,7 @@ describe(findNpmPython, () => {
       "junction",
     );
     const platform = await npmPlatformPackage();
+
     await expect(findNpmPython(project)).resolves.toBe(
       path.join(store, ...platform.split("/"), "python", "bin", "python3"),
     );
@@ -70,12 +73,15 @@ describe(findNpmPython, () => {
 
   it("finds nothing without djlint, or without its package for this machine", async () => {
     await expect(findNpmPython(project)).resolves.toBeNull();
+
     await writePackage(path.join(project, "node_modules", "djlint"), { name: "djlint" });
+
     await expect(findNpmPython(project)).resolves.toBeNull();
   });
 
   it("finds nothing in an older djlint package, which ran pip", async () => {
     await installDjlint(path.join(project, "node_modules"));
+
     await expect(findNpmPython(project)).resolves.toBeNull();
   });
 });
@@ -83,6 +89,7 @@ describe(findNpmPython, () => {
 describe(npmPlatformPackage, () => {
   it("names the package after Node's platform and processor, and the libc on Linux", async () => {
     const name = await npmPlatformPackage();
+
     expect(name).toMatch(/^@djlint\/[a-z0-9]+-[a-z0-9]+(?:-(?:gnu|musl))?$/u);
     expect(name.startsWith(`@djlint/${process.platform}-${process.arch}`)).toBe(true);
   });

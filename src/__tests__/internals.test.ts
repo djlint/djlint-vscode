@@ -24,6 +24,7 @@ describe("shared internals", () => {
     it("registers a fresh run uncancelled", () => {
       const registry = new CancellationRegistry();
       const run = registry.start("doc");
+
       expect(registry.has("doc")).toBe(true);
       expect(run.token.isCancellationRequested).toBe(false);
     });
@@ -32,6 +33,7 @@ describe("shared internals", () => {
       const registry = new CancellationRegistry();
       const first = registry.start("doc");
       const second = registry.start("doc");
+
       expect(first.token.isCancellationRequested).toBe(true);
       expect(second.token.isCancellationRequested).toBe(false);
     });
@@ -41,8 +43,11 @@ describe("shared internals", () => {
       const first = registry.start("doc");
       const second = registry.start("doc");
       registry.finish("doc", first);
+
       expect(registry.has("doc")).toBe(true);
+
       registry.finish("doc", second);
+
       expect(registry.has("doc")).toBe(false);
     });
 
@@ -50,6 +55,7 @@ describe("shared internals", () => {
       const registry = new CancellationRegistry();
       const a = registry.start("a");
       registry.start("b");
+
       expect(a.token.isCancellationRequested).toBe(false);
     });
 
@@ -57,10 +63,12 @@ describe("shared internals", () => {
       const registry = new CancellationRegistry();
       const run = registry.start("a");
       registry.cancelAndDelete("a");
+
       expect(run.token.isCancellationRequested).toBe(true);
       expect(registry.has("a")).toBe(false);
 
       registry.finish("a", run);
+
       expect(registry.has("a")).toBe(false);
     });
 
@@ -68,6 +76,7 @@ describe("shared internals", () => {
       const registry = new CancellationRegistry();
       const run = registry.start("b");
       registry.disposeAll();
+
       expect(run.token.isCancellationRequested).toBe(true);
       expect(registry.has("b")).toBe(false);
     });
@@ -85,6 +94,7 @@ describe("shared internals", () => {
 
     it("filters out flags too new for the version", () => {
       const supported = selectSupportedArgs(args, "1.25", context, new Set(), makeChannel());
+
       expect(supported.map((arg) => arg.cliName)).toStrictEqual(["--format-css"]);
     });
 
@@ -92,13 +102,16 @@ describe("shared internals", () => {
       const channel = makeChannel();
       const warned = new Set<string>();
       selectSupportedArgs(args, "1.25", context, warned, channel);
+
       expect(channel.of("warn")).toHaveLength(1);
       expect(channel.of("warn")[0]).toContain("djlint.maxBlankLines");
 
       selectSupportedArgs(args, "1.25", context, warned, channel);
+
       expect(channel.of("warn")).toHaveLength(1);
 
       selectSupportedArgs(args, "1.20", context, warned, channel);
+
       expect(channel.of("warn")).toHaveLength(2);
     });
 
@@ -106,6 +119,7 @@ describe("shared internals", () => {
       const channel = makeChannel();
       selectSupportedArgs(args, "1.25", context, new Set(), channel);
       selectSupportedArgs(args, "1.25", context, new Set(), channel);
+
       expect(channel.of("warn")).toHaveLength(2);
     });
 
@@ -113,6 +127,7 @@ describe("shared internals", () => {
       const channel = makeChannel();
       const unset = { ...context, config: makeConfig({ formatCss: true }) };
       const supported = selectSupportedArgs(args, "1.25", unset, new Set(), channel);
+
       expect(supported.map((arg) => arg.cliName)).toStrictEqual(["--format-css"]);
       expect(channel.of("warn")).toHaveLength(0);
     });
@@ -121,6 +136,7 @@ describe("shared internals", () => {
       const channel = makeChannel();
       const quoteStyle = formattingArgs.filter((arg) => arg.cliName === "--quote-style");
       const empty = { ...context, config: makeConfig({ quoteStyle: "" }) };
+
       expect(selectSupportedArgs(quoteStyle, "1.25", empty, new Set(), channel)).toStrictEqual([]);
       expect(channel.of("warn")).toHaveLength(0);
     });
@@ -144,11 +160,13 @@ describe("shared internals", () => {
         new Set(),
         makeChannel(),
       );
+
       expect(supported.length === 1).toBe(isKept);
     });
 
     it("keeps everything for a new enough version", () => {
       const channel = makeChannel();
+
       expect(selectSupportedArgs(args, "1.44.2", context, new Set(), channel)).toHaveLength(2);
       expect(channel.of("warn")).toHaveLength(0);
     });
@@ -206,6 +224,7 @@ describe("shared internals", () => {
         return "1.44.2";
       };
       const error = makeExecaError({ exitCode: 1 });
+
       await expect(
         classifyRunFailure(
           error,

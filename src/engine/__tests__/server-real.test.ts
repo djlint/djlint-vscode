@@ -42,6 +42,7 @@ describe("a language server that doesn't start", () => {
         setTimeout(resolve, 100);
       });
       source.cancel();
+
       await expect(run).rejects.toBeInstanceOf(vscode.CancellationError);
     } finally {
       server.dispose();
@@ -87,6 +88,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
 
   it("leaves formatted text as it is", async () => {
     const text = `<div>\n    <p>x</p>\n</div>\n`;
+
     await expect(server.format(documentOf(text), {}, formattingOptions, liveToken())).resolves.toBe(
       text,
     );
@@ -105,6 +107,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
 
   it.runIf(hasWarnings)("shows a warning about a setting as a warning", async () => {
     await server.lint(documentOf("<p>x</p>"), { ignore: "H999" }, liveToken());
+
     expect(control.shownWarnings).toStrictEqual([
       "djLint: ignore names H999, which is not a linter rule.",
     ]);
@@ -119,6 +122,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
       {},
       liveToken(),
     );
+
     expect(asDjango).toStrictEqual(asHtml);
   });
 
@@ -136,8 +140,11 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
     const document = makeDocument(vscode.Uri.file(path.join(project, "t.html")), "<p>x</p>");
 
     await writeFile(module, rule("C901"));
+
     await expect(server.lint(document, {}, liveToken())).resolves.toMatchObject([{ code: "C901" }]);
+
     await writeFile(module, rule("C9020"));
+
     await expect(server.lint(document, {}, liveToken())).resolves.toMatchObject([
       { code: "C9020" },
     ]);
@@ -177,6 +184,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
     );
     const queued = server.lint(documentOf(`<p>x</p>`), {}, liveToken());
     source.cancel();
+
     await expect(run).rejects.toBeInstanceOf(vscode.CancellationError);
     expect(server.isClosed).toBe(true);
     // The run behind it, which must not count against the server.
@@ -188,6 +196,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
     const document = documentOf(`<div><p>x</p></div>`);
     const run = server.format(document, {}, formattingOptions, liveToken());
     Object.assign(document, { version: document.version + 1 });
+
     await expect(run).rejects.toBeInstanceOf(vscode.CancellationError);
   });
 
@@ -205,13 +214,16 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
       server.format(document, {}, formattingOptions, liveToken()),
       server.lint(document, {}, liveToken()),
     ]);
+
     expect(format).toBe(`<img src="x">\n`);
     expect(lint).toHaveLength(1);
   });
 
   it("refuses to be another version than was detected", async () => {
     const other = new DjlintServer("djlint", [], root, "0.1", makeChannel());
+
     await expect(other.lint(documentOf(`<p>x</p>`), {}, liveToken())).rejects.toThrow("not 0.1");
+
     other.dispose();
   });
 
@@ -219,8 +231,11 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       await server.lint(documentOf(`<p>x</p>`), {}, liveToken());
+
       expect(server.isClosed).toBe(false);
+
       vi.advanceTimersByTime(IDLE_STOP_MS);
+
       expect(server.isStopping).toBe(true);
     } finally {
       vi.useRealTimers();
@@ -230,6 +245,7 @@ describe.runIf(hasServer)("a real language server", { timeout: 60_000 }, () => {
   it("refuses work once it is stopping", async () => {
     await server.lint(documentOf(`<p>x</p>`), {}, liveToken());
     server.dispose();
+
     await expect(server.lint(documentOf(`<p>x</p>`), {}, liveToken())).rejects.toThrow("stopping");
   });
 

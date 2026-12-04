@@ -39,6 +39,7 @@ describe("djLint errors", () => {
           stderr: MODERN.replace("--max-blank-lines-XYZ", "--max-blank-lines"),
         }),
       );
+
       expect(message).toContain("does not support the `djlint.maxBlankLines` option");
       expect(message).toContain("version 1.31 or newer");
       expect(message).toContain("https://djlint.com/docs/getting-started/");
@@ -48,11 +49,13 @@ describe("djLint errors", () => {
       const { message } = report(
         makeExecaError({ exitCode: 2, stderr: "Error: No such option: --max-blank-lines" }),
       );
+
       expect(message).toContain("does not support the");
     });
 
     it("is generic for a flag the extension does not know", () => {
       const { message } = report(makeExecaError({ exitCode: 2, stderr: MODERN }));
+
       expect(message).not.toContain("does not support the");
       expect(message).toMatch(/^djLint failed: Error: No such option/u);
     });
@@ -61,26 +64,31 @@ describe("djLint errors", () => {
       const { message } = report(
         makeExecaError({ stderr: "Error: No such option: --max-blank-lines" }),
       );
+
       expect(message).not.toContain("does not support the");
     });
 
     it("says djLint ran out of time", () => {
       const { message } = report(makeExecaError({ timedOut: true }));
+
       expect(message).toBe("djLint did not finish in time.");
     });
 
     it("names the signal that stopped djLint", () => {
       const { message } = report(makeExecaError({ signal: "SIGKILL" }));
+
       expect(message).toBe("djLint was stopped by SIGKILL.");
     });
 
     it("says why djLint could not start", () => {
       const { message } = report(makeExecaError({ code: "E2BIG" }));
+
       expect(message).toBe("djLint could not start: E2BIG.");
     });
 
     it("says djLint could not start when nothing says why", () => {
       const { message } = report(makeExecaError({}));
+
       expect(message).toBe("djLint could not start: unknown error.");
     });
 
@@ -88,6 +96,7 @@ describe("djLint errors", () => {
       const { message } = report(
         makeExecaError({ exitCode: 1, stderr: "Traceback\n  File x\nValueError: bad value\n\n" }),
       );
+
       expect(message).toBe("djLint failed: ValueError: bad value");
     });
 
@@ -98,12 +107,14 @@ describe("djLint errors", () => {
           shortMessage: "Command failed: djlint - --stdin-filename a.html",
         }),
       );
+
       expect(message).toBe("djLint failed with exit code 3.");
     });
 
     it("logs and rethrows the original error", () => {
       const error = makeExecaError({ exitCode: 3, shortMessage: "boom" });
       const channel = makeChannel();
+
       expect(() => checkErrors(error, channel)).toThrow(error);
       expect(channel.of("error")).toHaveLength(1);
     });
@@ -114,13 +125,16 @@ describe("djLint errors", () => {
   describe.skipIf(installed.failed)("checkErrors with a real djLint", () => {
     async function realFailure(option: string): Promise<CustomExecaError> {
       const result = await execa("djlint", ["-", option], { input: "<div></div>", reject: false });
+
       expect(result.failed).toBe(true);
+
       return result as unknown as CustomExecaError;
     }
 
     it("is generic for an option unknown to both", async () => {
       const failure = await realFailure("--max-blank-lines-XYZ");
       const { message } = report(failure);
+
       expect(failure.stderr).toContain("No such option");
       expect(message).not.toContain("does not support the");
     });
@@ -133,6 +147,7 @@ describe("djLint errors", () => {
           stderr: failure.stderr.replace("--max-blank-lines-XYZ", "--max-blank-lines"),
         }),
       );
+
       expect(message).toContain("does not support the");
     });
   });
