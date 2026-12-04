@@ -88,16 +88,22 @@ describe(FallbackEngine, () => {
 
   it("keeps to a healthy primary and never builds the secondary", async () => {
     const { calls, engine, secondaryBuilds } = makeFallback(() => "PRIMARY");
+
     await expect(format(engine)).resolves.toBe("PRIMARY");
+
     await format(engine);
+
     expect(calls).toStrictEqual(["primary", "primary"]);
     expect(secondaryBuilds()).toBe(0);
   });
 
   it("falls back on every run the primary is unavailable", async () => {
     const { calls, engine } = makeFallback(unavailable);
+
     await expect(format(engine)).resolves.toBe("SECONDARY");
+
     await format(engine);
+
     expect(calls).toStrictEqual(["primary", "secondary", "primary", "secondary"]);
   });
 
@@ -107,6 +113,7 @@ describe(FallbackEngine, () => {
     const { engine } = makeFallback(() => (isMissing ? unavailable() : "PRIMARY"));
     await format(engine);
     isMissing = false;
+
     await expect(format(engine)).resolves.toBe("PRIMARY");
   });
 
@@ -114,6 +121,7 @@ describe(FallbackEngine, () => {
     const { calls, engine } = makeFallback(() => {
       throw new Error("djLint blew up");
     });
+
     await expect(format(engine)).rejects.toThrow("djLint blew up");
     expect(calls).toStrictEqual(["primary"]);
   });
@@ -144,6 +152,7 @@ describe(FallbackEngine, () => {
       makeChannel(),
     );
     await format(engine, makeDocument("/bad/x.html"));
+
     await expect(format(engine, makeDocument("/good/y.html"))).resolves.toBe("PRIMARY");
     expect(seen).toStrictEqual([
       "primary:/bad/x.html",
@@ -155,6 +164,7 @@ describe(FallbackEngine, () => {
   it("refuses work once disposed", async () => {
     const { engine, secondaryBuilds } = makeFallback(unavailable);
     engine.dispose();
+
     await expect(format(engine)).rejects.toBeInstanceOf(vscode.CancellationError);
     expect(secondaryBuilds()).toBe(0);
   });
@@ -163,6 +173,7 @@ describe(FallbackEngine, () => {
     const { calls, engine } = makeFallback(unavailable);
     await format(engine);
     engine.dispose();
+
     expect(calls).toContain("primary-dispose");
     expect(calls).toContain("secondary-dispose");
   });
@@ -170,6 +181,7 @@ describe(FallbackEngine, () => {
   it("does not build a secondary just to dispose it", () => {
     const { engine, secondaryBuilds } = makeFallback(() => "PRIMARY");
     engine.dispose();
+
     expect(secondaryBuilds()).toBe(0);
   });
 
@@ -179,6 +191,7 @@ describe(FallbackEngine, () => {
       format(engine),
       engine.lint(document, config, liveToken()),
     ]);
+
     expect(formatted).toBe("SECONDARY");
     expect(diagnostics).toStrictEqual([finding]);
     expect(secondaryBuilds()).toBe(1);
@@ -189,11 +202,13 @@ describe(FallbackEngine, () => {
     const { channel, engine } = makeFallback(unavailable);
     await format(engine);
     await format(engine);
+
     expect(channel.of("info")).toHaveLength(1);
   });
 
   it("gives a virtual document to the secondary, which can read its configuration", async () => {
     const { calls, engine } = makeFallback(() => "PRIMARY");
+
     await expect(
       engine.format(
         makeDocument(vscode.Uri.parse("vscode-vfs://github/o/r/t.html")),
@@ -207,6 +222,7 @@ describe(FallbackEngine, () => {
 
   it("keeps a virtual document with the primary when a path is set", async () => {
     const { engine } = makeFallback(() => "PRIMARY");
+
     await expect(
       engine.format(
         makeDocument(vscode.Uri.parse("vscode-vfs://github/o/r/t.html")),
@@ -222,6 +238,7 @@ describe(FallbackEngine, () => {
 
     it("goes straight to the secondary", async () => {
       const { calls, engine, secondaryBuilds } = makeFallback(() => "PRIMARY");
+
       await expect(format(engine, document, bundled)).resolves.toBe("SECONDARY");
       await expect(engine.lint(document, bundled, liveToken())).resolves.toStrictEqual([finding]);
       expect(calls).toStrictEqual(["secondary", "secondary"]);
@@ -239,18 +256,21 @@ describe(FallbackEngine, () => {
           pythonPath: "/py",
         }),
       );
+
       expect(calls).toStrictEqual(["secondary"]);
     });
 
     it("does not log a fallback nobody fell back from", async () => {
       const { channel, engine } = makeFallback(() => "PRIMARY");
       await format(engine, document, bundled);
+
       expect(channel.of("info")).toStrictEqual([]);
     });
 
     it("refuses work once disposed", async () => {
       const { engine } = makeFallback(() => "PRIMARY");
       engine.dispose();
+
       await expect(format(engine, document, bundled)).rejects.toBeInstanceOf(
         vscode.CancellationError,
       );
@@ -258,6 +278,7 @@ describe(FallbackEngine, () => {
 
     it("leaves other strategies on the primary", async () => {
       const { engine } = makeFallback(() => "PRIMARY");
+
       await expect(
         format(engine, document, makeConfig({ importStrategy: "fromEnvironment" })),
       ).resolves.toBe("PRIMARY");

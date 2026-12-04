@@ -27,12 +27,18 @@ describe(DjlintStatus, () => {
 
   it("shows only for the languages djLint formats, and opens its menu", () => {
     const status = new DjlintStatus();
+
     expect(item().visible).toBe(false);
+
     setActiveDocument(document);
+
     expect(item().visible).toBe(true);
     expect(item().command).toBe("djlint.showMenu");
+
     setActiveDocument({ ...document, languageId: "python" });
+
     expect(item().visible).toBe(false);
+
     status.dispose();
   });
 
@@ -42,7 +48,9 @@ describe(DjlintStatus, () => {
     const python = { ...document, languageId: "python" };
     control.activeDocument = python;
     fireWorkspaceEvent("open", python);
+
     expect(item().visible).toBe(false);
+
     status.dispose();
   });
 
@@ -50,6 +58,7 @@ describe(DjlintStatus, () => {
     const status = new DjlintStatus();
     setActiveDocument(document);
     status.update(document, "1.47.1", "/venv/bin/djlint");
+
     expect(item().text).toBe("djLint 1.47.1");
     expect(tooltip()).toContain(String.raw`/venv/bin/djlint`);
   });
@@ -62,8 +71,11 @@ describe(DjlintStatus, () => {
     status.update(other, "2.0", "second");
 
     setActiveDocument(document);
+
     expect(item().text).toBe("djLint 1.0");
+
     setActiveDocument(other);
+
     expect(item().text).toBe("djLint 2.0");
   });
 
@@ -76,8 +88,11 @@ describe(DjlintStatus, () => {
     status.update(two, "2.0", "second");
 
     setActiveDocument(one);
+
     expect(item().text).toBe("djLint 1.0");
+
     setActiveDocument(two);
+
     expect(item().text).toBe("djLint 2.0");
   });
 
@@ -86,6 +101,7 @@ describe(DjlintStatus, () => {
     const status = new DjlintStatus();
     status.update(makeDocument("/a/one.html"), "1.0", "first");
     setActiveDocument(makeDocument("/a/two.html"));
+
     expect(item().text).toBe("djLint 1.0");
   });
 
@@ -94,11 +110,14 @@ describe(DjlintStatus, () => {
     setActiveDocument(document);
     status.update(document, "1.0", "first");
     status.ran(document, "lint", false);
+
     expect(item().text).toBe("$(warning) djLint 1.0");
     expect(item().accessibilityInformation?.label).toBe("djLint 1.0. Linting this file failed.");
     expect(item().backgroundColor).toBeInstanceOf(vscode.ThemeColor);
     expect(tooltip()).toContain("Linting this file failed.");
+
     status.ran(document, "lint", true);
+
     expect(item().text).toBe("djLint 1.0");
     expect(item().backgroundColor).toBeUndefined();
   });
@@ -109,9 +128,12 @@ describe(DjlintStatus, () => {
     status.ran(document, "format", false);
     status.ran(document, "lint", false);
     status.ran(document, "lint", true);
+
     expect(item().text).toBe("$(warning) djLint");
     expect(item().accessibilityInformation?.label).toBe("djLint. Formatting this file failed.");
+
     status.ran(document, "format", true);
+
     expect(item().text).toBe("djLint");
   });
 
@@ -119,9 +141,11 @@ describe(DjlintStatus, () => {
     const status = new DjlintStatus();
     setActiveDocument(document);
     status.update(document, "1.0", "/my env/$(gear)/$(sync~spin)/[x](command:y)");
+
     expect(tooltip()).toContain(
       String.raw`/my&nbsp;env/\\$\(gear\)/\\$\(sync\~spin\)/\[x\]\(command:y\)`,
     );
+
     status.dispose();
   });
 
@@ -130,6 +154,7 @@ describe(DjlintStatus, () => {
     status.ran(document, "lint", false);
     fireWorkspaceEvent("close", document);
     setActiveDocument(document);
+
     expect(item().text).toBe("djLint");
   });
 
@@ -139,6 +164,7 @@ describe(DjlintStatus, () => {
     status.update(document, "1.47.1", "bundled");
     status.ran(document, "lint", false);
     status.clear();
+
     expect(item().text).toBe("djLint");
   });
 
@@ -147,18 +173,23 @@ describe(DjlintStatus, () => {
     setActiveDocument(makeDocument("/a/t.jinja"));
     const jinja = { ...makeDocument("/a/t.jinja"), languageId: "jinja" };
     setActiveDocument(jinja);
+
     expect(item().visible).toBe(false);
+
     control.configuration = { formatLanguages: ["jinja"] };
     fireWorkspaceEvent("config", {
       affectsConfiguration: (section: string) => section === "djlint",
     });
+
     expect(item().visible).toBe(true);
+
     status.dispose();
   });
 
   it("offers what applies to the file", () => {
     const status = new DjlintStatus();
     setActiveDocument(document);
+
     expect(tooltip()).toContain("Not linting `html` · [Turn on](command:djlint.toggleLinting)");
     expect(tooltip()).toContain(
       "$(circle-outline) No default formatter for `html` · [Use djLint](command:djlint.useAsFormatter)",
@@ -172,6 +203,7 @@ describe(DjlintStatus, () => {
       lintOnType: true,
     };
     fireWorkspaceEvent("config", { affectsConfiguration: () => true });
+
     expect(tooltip()).toContain("Linting `html` · [Turn off](command:djlint.toggleLinting)");
     expect(tooltip()).toContain("[Turn off](command:djlint.toggleLintOnType)");
     expect(tooltip()).toContain("$(check) Formatting `html`");
@@ -179,6 +211,7 @@ describe(DjlintStatus, () => {
     expect(item().tooltip?.isTrusted).toMatchObject({
       enabledCommands: expect.arrayContaining(["djlint.toggleLinting", "djlint.showLogs"]),
     });
+
     status.dispose();
   });
 
@@ -190,13 +223,17 @@ describe(DjlintStatus, () => {
       formatLanguages: ["html"],
     };
     fireWorkspaceEvent("config", { affectsConfiguration: () => true });
+
     expect(tooltip()).toContain("$(circle-slash) Not formatting `html` · [Use djLint]");
+
     control.configuration = {
       "editor.defaultFormatter": "Monosans.djLint",
       formatLanguages: ["html"],
     };
     fireWorkspaceEvent("config", { affectsConfiguration: () => true });
+
     expect(tooltip()).toContain("$(check) Formatting `html`");
+
     status.dispose();
   });
 
@@ -209,6 +246,7 @@ describe(DjlintStatus, () => {
       return items.find(({ label }) => label.includes("Show Logs"));
     };
     await status.showMenu();
+
     expect(labels).toContain("$(circle-slash) Not linting html");
     expect(labels).not.toContain("$(check) Formatting html");
     expect(control.executedCommands).toStrictEqual([{ args: [], id: "djlint.showLogs" }]);
@@ -221,15 +259,19 @@ describe(DjlintStatus, () => {
     };
     const status = new DjlintStatus();
     setActiveDocument(document);
+
     expect(tooltip()).toContain("$(check) Formatting `html`");
+
     const labels: string[] = [];
     control.quickPick = (items) => {
       labels.push(...items.map(({ label }) => label));
       return void 0;
     };
     await status.showMenu();
+
     expect(labels).toContain("$(circle-slash) Not linting html");
     expect(labels.filter((label) => label.includes("Formatting"))).toStrictEqual([]);
+
     status.dispose();
   });
 
@@ -241,12 +283,14 @@ describe(DjlintStatus, () => {
       return void 0;
     };
     await status.showMenu();
+
     expect(labels).toStrictEqual([
       "$(output) Show Logs",
       "$(debug-restart) Restart",
       "$(gear) Settings",
     ]);
     expect(control.executedCommands).toStrictEqual([]);
+
     status.dispose();
   });
 });
@@ -264,6 +308,7 @@ describe(updateForLanguage, () => {
   ])("writes for the language where %o would hide a user setting", async (inspected, target) => {
     control.inspected = { enableLinting: inspected };
     await updateForLanguage(document, "djlint", "enableLinting", true);
+
     expect(control.configurationUpdates).toStrictEqual([
       { key: "enableLinting", overrideInLanguage: true, scope: document, target, value: true },
     ]);

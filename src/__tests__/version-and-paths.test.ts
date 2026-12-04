@@ -139,16 +139,19 @@ describe("version and path helpers", () => {
   describe(deriveStdinFilename, () => {
     it("is the path relative to the workspace", () => {
       setWorkspaceFolders("/w");
+
       expect(deriveStdinFilename(makeDocument("/w/a/b.html"))).toBe("a/b.html");
     });
 
     it("normalizes backslashes", () => {
       vi.spyOn(vscode.workspace, "asRelativePath").mockReturnValue(String.raw`a\b.html`);
+
       expect(deriveStdinFilename(makeDocument("/w/a/b.html"))).toBe("a/b.html");
     });
 
     it("uses the full path outside any workspace folder", () => {
       const document = makeDocument("/w/b.html");
+
       expect(deriveStdinFilename(document)).toBe(document.uri.fsPath.replaceAll("\\", "/"));
     });
 
@@ -158,6 +161,7 @@ describe("version and path helpers", () => {
 
     it("supports vscode-vfs", () => {
       control.workspaceFolders = [{ uri: Uri.parse("vscode-vfs://github/o/r") }];
+
       expect(
         deriveStdinFilename(makeDocument(vscode.Uri.parse("vscode-vfs://github/o/r/a.html"))),
       ).toBe("a.html");
@@ -165,6 +169,7 @@ describe("version and path helpers", () => {
 
     it("is `-` when nothing usable is left", () => {
       vi.spyOn(vscode.workspace, "asRelativePath").mockReturnValue("");
+
       expect(deriveStdinFilename(makeDocument("/w/b.html"))).toBe("-");
     });
   });
@@ -197,6 +202,7 @@ describe("version and path helpers", () => {
     it("scopes by workspace folder", () => {
       setWorkspaceFolders("/one", "/two");
       const one = workspaceScopeKey(makeDocument("/one/a/b.html"));
+
       expect(one).toBe(workspaceScopeKey(makeDocument("/one/c.html")));
       expect(one).not.toBe(workspaceScopeKey(makeDocument("/two/c.html")));
       expect(workspaceScopeKey(makeDocument("/loose/c.html"))).toBe("");
@@ -204,6 +210,7 @@ describe("version and path helpers", () => {
 
     it("scopes by the folder a URI names, or by the URI where it names none", () => {
       const key = directoryScopeKey(makeDocument("/w/a/b.html"));
+
       expect(key).toBe(directoryScopeKey(makeDocument("/w/a/c.html")));
       expect(key).not.toBe(directoryScopeKey(makeDocument("/w/c.html")));
       expect(directoryScopeKey(makeDocument(vscode.Uri.parse("untitled:Untitled-1")))).toBe(

@@ -114,11 +114,13 @@ describe(SubprocessEngine, () => {
     it("feeds the document to `djlint -` beside the document", async () => {
       installDjlint(async () => ({ stdout: "FORMATTED" }));
       const { engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).resolves.toBe(
         "FORMATTED",
       );
 
       const [[exec, args, options]] = runs() as [Parameters<Spawn>];
+
       expect(exec).toBe("/bin/djlint");
       expect(args.slice(0, 1)).toStrictEqual(["-"]);
       expect(args).toContain("--reformat");
@@ -142,6 +144,7 @@ describe(SubprocessEngine, () => {
       );
       const [[, , options]] = runs() as [Parameters<Spawn>];
       const { env } = options as { env: NodeJS.ProcessEnv };
+
       expect(env["PYTHONPATH"]?.split(path.delimiter)[0]).toBe(Uri.file("/w").fsPath);
     });
 
@@ -157,6 +160,7 @@ describe(SubprocessEngine, () => {
       );
       vi.unstubAllEnvs();
       const [[, , options]] = runs() as [Parameters<Spawn>];
+
       expect(options["env"]).toStrictEqual({
         PYTHONPATH: [Uri.file("/w").fsPath, "/site"].join(path.delimiter),
       });
@@ -167,6 +171,7 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
       const [[, , options]] = runs() as [Parameters<Spawn>];
+
       expect(options).not.toHaveProperty("env");
     });
 
@@ -180,6 +185,7 @@ describe(SubprocessEngine, () => {
         liveToken(),
       );
       const [[exec, args]] = runs() as [Parameters<Spawn>];
+
       expect(exec).toBe("/py");
       expect(args.slice(0, 3)).toStrictEqual(["-m", "djlint", "-"]);
     });
@@ -188,6 +194,7 @@ describe(SubprocessEngine, () => {
       installDjlint();
       const { engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
+
       expect(spawn.mock.calls[0]).toMatchObject([
         "/bin/djlint",
         ["--version"],
@@ -199,6 +206,7 @@ describe(SubprocessEngine, () => {
       installDjlint(async () => ({ stdout: "" }));
       const { engine } = makeEngine();
       await engine.lint(makeDocument("/w/sub/t.html", "<p>x</p>\r\n\r\n"), config, liveToken());
+
       expect(runs()[0]?.[2]).toMatchObject({ input: "<p>x</p>\n\n" });
     });
 
@@ -211,6 +219,7 @@ describe(SubprocessEngine, () => {
         formattingOptions,
         liveToken(),
       );
+
       expect(runs()[0]?.[2]).toMatchObject({ input: "<p>x</p>\r\n" });
     });
 
@@ -219,6 +228,7 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       await engine.lint(document, config, liveToken());
       const [[, args]] = runs() as [Parameters<Spawn>];
+
       expect(args).not.toContain("--reformat");
       expect(args).toContain("--linter-output-format");
       expect(args).toContain(LINTER_OUTPUT_FORMAT);
@@ -234,11 +244,13 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       await engine.lint(document, config, liveToken());
       const [[, args]] = runs() as [Parameters<Spawn>];
+
       expect(args).toContain(format);
     });
 
     it("leaves out flags the resolved djLint is too old for, warning once", async () => {
       expect.assertions(5);
+
       installDjlint(void 0, { exitCode: 0, stdout: "djlint, version 1.25" });
       const { channel, engine } = makeEngine();
       const old = makeConfig({ executablePath: "/bin/djlint", formatCss: true, maxBlankLines: 2 });
@@ -249,6 +261,7 @@ describe(SubprocessEngine, () => {
         expect(args).toContain("--format-css");
         expect(args).not.toContain("--max-blank-lines");
       }
+
       expect(channel.of("warn").filter((line) => line.includes("maxBlankLines"))).toHaveLength(1);
     });
 
@@ -273,6 +286,7 @@ describe(SubprocessEngine, () => {
       await engine.format(virtual, config, formattingOptions, liveToken());
 
       const options = runs().map(([, , childOptions]) => childOptions);
+
       expect(options.every((option) => !("cwd" in option))).toBe(true);
       expect(channel.of("warn").filter((line) => line.includes("vscode-vfs:"))).toHaveLength(1);
     });
@@ -284,6 +298,7 @@ describe(SubprocessEngine, () => {
       const { channel, engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
       await engine.lint(document, config, liveToken());
+
       expect(channel.of("info")).toStrictEqual(["Using djLint 1.44.2: /bin/djlint"]);
 
       vi.useFakeTimers({ toFake: ["Date"] });
@@ -293,6 +308,7 @@ describe(SubprocessEngine, () => {
       } finally {
         vi.useRealTimers();
       }
+
       expect(channel.of("info")).toStrictEqual([
         "Using djLint 1.44.2: /bin/djlint",
         "Using djLint 1.44.2: /py -m djlint",
@@ -305,6 +321,7 @@ describe(SubprocessEngine, () => {
       const { channel, engine } = makeEngine();
       await engine.lint(document, config, liveToken());
       await engine.lint(makeDocument("/v/t.html"), config, liveToken());
+
       expect(channel.of("info")).toHaveLength(2);
     });
 
@@ -313,6 +330,7 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       await engine.lint(document, config, liveToken());
       await engine.lint(document, config, liveToken());
+
       expect(probes()).toBe(1);
     });
 
@@ -327,6 +345,7 @@ describe(SubprocessEngine, () => {
       });
       const { channel, engine } = makeEngine();
       await engine.lint(document, config, liveToken());
+
       expect(channel.of("warn")[0]).toContain('djlint.executablePath is set to "/bin/djlint"');
     });
 
@@ -337,12 +356,14 @@ describe(SubprocessEngine, () => {
       const [call] = spawn.mock.calls;
       assert.isDefined(call, "nothing was spawned");
       const [exec] = call;
+
       expect(String(exec).replaceAll("\\", "/")).toMatch(/\/w\/bin\/djlint$/u);
     });
 
     it("treats a probe that cannot spawn as no djLint", async () => {
       spawn.mockRejectedValue(new Error("spawn failed"));
       const { engine } = makeEngine();
+
       await expect(engine.lint(document, config, liveToken())).rejects.toBeInstanceOf(
         DjlintUnavailableError,
       );
@@ -351,6 +372,7 @@ describe(SubprocessEngine, () => {
     it("treats a probe that answers garbage as no djLint", async () => {
       installDjlint(void 0, { exitCode: 0, stdout: "not djlint" });
       const { engine } = makeEngine();
+
       await expect(engine.lint(document, config, liveToken())).rejects.toBeInstanceOf(
         DjlintUnavailableError,
       );
@@ -361,6 +383,7 @@ describe(SubprocessEngine, () => {
       const { channel, engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
       await engine.format(document, config, formattingOptions, liveToken());
+
       expect(channel.of("warn").filter((line) => line.includes("pyproject"))).toHaveLength(1);
     });
 
@@ -372,6 +395,7 @@ describe(SubprocessEngine, () => {
       const { channel, engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
       await engine.lint(document, config, liveToken());
+
       expect(control.shownWarnings).toStrictEqual(["djLint: first", "djLint: second"]);
       expect(channel.of("warn")).toStrictEqual([
         "Warning: first\r\nSkipping rule X.\r\nWarning: second",
@@ -379,6 +403,7 @@ describe(SubprocessEngine, () => {
 
       forgetShownWarnings();
       await engine.lint(document, config, liveToken());
+
       expect(control.shownWarnings).toHaveLength(4);
     });
 
@@ -401,6 +426,7 @@ describe(SubprocessEngine, () => {
       installDjlint(async () => ({ stderr, stdout: "<p>x</p>\n" }));
       const { channel, engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
+
       expect(control.shownWarnings).toStrictEqual([
         "djLint: max_blank_lines has no effect with preserve_blank_lines.",
         "djLint: A rule is missing a name! 😢",
@@ -416,6 +442,7 @@ describe(SubprocessEngine, () => {
       }));
       const { channel, engine } = makeEngine();
       await engine.format(document, config, formattingOptions, liveToken());
+
       expect(control.shownWarnings).toStrictEqual([]);
       expect(channel.of("warn")).toStrictEqual(["Warning: not at the start of a line"]);
     });
@@ -423,6 +450,7 @@ describe(SubprocessEngine, () => {
     it("does not wipe a document when nothing comes back", async () => {
       installDjlint(async () => ({ stdout: "" }));
       const { engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).rejects.toThrow(
         "printed nothing",
       );
@@ -432,6 +460,7 @@ describe(SubprocessEngine, () => {
     it("formats an empty document to nothing", async () => {
       installDjlint(async () => ({ stdout: "" }));
       const { engine } = makeEngine();
+
       await expect(
         engine.format(
           makeDocument("/w/sub/empty.html", " \n"),
@@ -450,6 +479,7 @@ describe(SubprocessEngine, () => {
     ])("treats %s as no djLint", async (_label, version) => {
       installDjlint(void 0, version);
       const { engine } = makeEngine();
+
       await expect(engine.lint(document, config, liveToken())).rejects.toBeInstanceOf(
         DjlintUnavailableError,
       );
@@ -462,8 +492,11 @@ describe(SubprocessEngine, () => {
       }));
       const { engine } = makeEngine(getActive);
       await engine.lint(document, makeConfig({ useVenv: true }), liveToken());
+
       expect(getActive).toHaveBeenCalledExactlyOnceWith(document.uri);
+
       const [[exec, args]] = runs() as [Parameters<Spawn>];
+
       expect(exec).toBe("/venv/python");
       expect(args.slice(0, 3)).toStrictEqual(["-m", "djlint", "-"]);
     });
@@ -481,6 +514,7 @@ describe(SubprocessEngine, () => {
       const lint = makeConfig({ useVenv: true });
       await engine.lint(makeDocument("/w/one/t.html"), lint, liveToken());
       await engine.lint(makeDocument("/w/two/t.html"), lint, liveToken());
+
       expect(runs().map(([exec]) => exec)).toStrictEqual([
         "/w/one/.venv/python",
         "/w/two/.venv/python",
@@ -496,6 +530,7 @@ describe(SubprocessEngine, () => {
         liveToken(),
       );
       await engine.lint(document, makeConfig({ executablePath: "/bin/jinja-djlint" }), liveToken());
+
       expect(runs().map(([exec]) => exec)).toStrictEqual([
         "/bin/django-djlint",
         "/bin/jinja-djlint",
@@ -517,6 +552,7 @@ describe(SubprocessEngine, () => {
         command: { args: [], executable: active },
       }));
       const lint = makeConfig({ useVenv: true });
+
       await expect(engine.lint(document, lint, liveToken())).rejects.toBeInstanceOf(
         DjlintUnavailableError,
       );
@@ -527,6 +563,7 @@ describe(SubprocessEngine, () => {
       await engine.lint(document, lint, liveToken());
       active = "/a/python";
       fireEnvironmentChange();
+
       await expect(engine.lint(document, lint, liveToken())).resolves.toStrictEqual([]);
     });
 
@@ -537,6 +574,7 @@ describe(SubprocessEngine, () => {
       engine.dispose();
       fireEnvironmentChange();
       await engine.lint(document, config, liveToken());
+
       expect(probes()).toBe(1);
     });
 
@@ -556,6 +594,7 @@ describe(SubprocessEngine, () => {
       const lint = makeConfig();
       await engine.lint(makeDocument("/w/new/t.html"), lint, liveToken());
       await engine.lint(makeDocument("/w/old/t.html"), lint, liveToken());
+
       expect(probes()).toBe(2);
     });
 
@@ -565,10 +604,13 @@ describe(SubprocessEngine, () => {
         stdout: "djlint, version 1.49.0",
       });
       const { channel, engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).resolves.toBe(
         "<p>x</p>\n",
       );
+
       await engine.format(document, config, formattingOptions, liveToken());
+
       expect(channel.of("warn").filter((line) => line.includes("language server"))).toHaveLength(1);
     });
 
@@ -584,6 +626,7 @@ describe(SubprocessEngine, () => {
         formattingOptions,
         liveToken(),
       );
+
       expect(spawn.mock.calls.filter(([, args]) => args.includes("--lsp"))).toHaveLength(0);
     });
 
@@ -598,6 +641,7 @@ describe(SubprocessEngine, () => {
         engine.format(makeDocument(file), config, formattingOptions, liveToken());
       await format("/a/t.html");
       await format("/b/t.html");
+
       expect(
         spawn.mock.calls
           .filter(([, args]) => args.includes("--lsp"))
@@ -622,6 +666,7 @@ describe(SubprocessEngine, () => {
         command: { args: [], executable: "/venv/python" },
       }));
       const lint = makeConfig({ useVenv: true });
+
       await expect(
         engine.lint(makeDocument("/w/none/t.html"), lint, liveToken()),
       ).rejects.toBeInstanceOf(DjlintUnavailableError);
@@ -657,6 +702,7 @@ describe(SubprocessEngine, () => {
       await engine.lint(document, lint, liveToken());
       gate.resolve(void 0);
       await stale;
+
       expect(vi.mocked(status.update).mock.lastCall?.[2]).toBe("/new/python -m djlint");
     });
 
@@ -665,6 +711,7 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       await engine.lint(makeDocument("/w/one/t.html"), config, liveToken());
       await engine.lint(makeDocument("/w/two/t.html"), config, liveToken());
+
       expect(probes()).toBe(2);
     });
 
@@ -676,6 +723,7 @@ describe(SubprocessEngine, () => {
       const lint = makeConfig({ useVenv: true });
       await engine.lint(makeDocument("/w/one/t.html"), lint, liveToken());
       await engine.lint(makeDocument("/w/two/t.html"), lint, liveToken());
+
       expect(probes()).toBe(1);
     });
 
@@ -685,6 +733,7 @@ describe(SubprocessEngine, () => {
       const lint = makeConfig();
       await engine.lint(makeDocument("/w/one/t.html"), lint, liveToken());
       await engine.lint(makeDocument("/w/two/t.html"), lint, liveToken());
+
       expect(channel.of("info").filter((line) => line.startsWith("Using"))).toHaveLength(1);
     });
 
@@ -697,6 +746,7 @@ describe(SubprocessEngine, () => {
       const lint = makeConfig({ useVenv: true });
       await engine.lint(makeDocument("/w/one/t.html"), lint, liveToken());
       await engine.lint(makeDocument("/w/two/t.html"), lint, liveToken());
+
       expect(runs().map(([, args]) => args.slice(0, 3))).toStrictEqual([
         ["run", "-p", "/w/one/t.html"],
         ["run", "-p", "/w/two/t.html"],
@@ -722,6 +772,7 @@ describe(SubprocessEngine, () => {
         },
       }));
       const lint = makeConfig({ useVenv: true });
+
       await expect(
         engine.lint(makeDocument("/w/one/t.html"), lint, liveToken()),
       ).rejects.toBeInstanceOf(DjlintUnavailableError);
@@ -739,6 +790,7 @@ describe(SubprocessEngine, () => {
         liveToken(),
       );
       const [[exec]] = runs() as [Parameters<Spawn>];
+
       expect(exec.replaceAll("\\", "/")).toBe("/w/.venv/djlint");
     });
 
@@ -747,8 +799,11 @@ describe(SubprocessEngine, () => {
       const getActive = vi.fn<PythonEnvironments["getActive"]>(async () => null);
       const { engine } = makeEngine(getActive);
       await engine.lint(document, makeConfig({ useVenv: false }), liveToken());
+
       expect(getActive).not.toHaveBeenCalled();
+
       const [[exec]] = runs() as [Parameters<Spawn>];
+
       expect(exec).toBe("djlint");
     });
   });
@@ -768,8 +823,11 @@ describe(SubprocessEngine, () => {
 
     it("expands an environment variable, and an unset one to nothing", () => {
       vi.stubEnv("DJLINT_TEST_ROOT", "/root");
+
       expect(expandVariables("${env:DJLINT_TEST_ROOT}/x", document)).toBe("/root/x");
+
       vi.unstubAllEnvs();
+
       expect(expandVariables("${env:DJLINT_TEST_ROOT}/x", document)).toBe("/x");
     });
 
@@ -782,6 +840,7 @@ describe(SubprocessEngine, () => {
 
     it("leaves ${workspaceFolder} outside a workspace as written", () => {
       const value = "${workspaceFolder}/x";
+
       expect(expandVariables(value, makeDocument("/elsewhere/t.html"))).toBe(value);
     });
   });
@@ -793,6 +852,7 @@ describe(SubprocessEngine, () => {
     it("parses findings from a clean exit", async () => {
       installDjlint(async () => ({ stdout: `H013${FS}1:5${FS}msg${RS}\n` }));
       const { engine } = makeEngine();
+
       await expect(engine.lint(document, config, liveToken())).resolves.toStrictEqual([
         { code: "H013", column: 5, line: 1, message: "msg" },
       ]);
@@ -803,6 +863,7 @@ describe(SubprocessEngine, () => {
         throw makeExecaError({ exitCode: 1, stdout: `H013${FS}1:5${FS}msg${RS}\n` });
       });
       const { engine } = makeEngine();
+
       await expect(engine.lint(document, config, liveToken())).resolves.toHaveLength(1);
       expect(control.shownErrors).toStrictEqual([]);
       expect(probes()).toBe(1);
@@ -814,6 +875,7 @@ describe(SubprocessEngine, () => {
         throw error;
       });
       const { channel, engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).rejects.toBe(
         error,
       );
@@ -828,6 +890,7 @@ describe(SubprocessEngine, () => {
       });
       const { engine } = makeEngine();
       const failure = engine.format(document, config, formattingOptions, liveToken());
+
       await expect(failure).rejects.toBeInstanceOf(DjlintUnavailableError);
       await expect(failure).rejects.toMatchObject({ cause: vanished });
       expect(control.shownErrors).toStrictEqual([]);
@@ -847,6 +910,7 @@ describe(SubprocessEngine, () => {
           : { stdout: "FORMATTED" },
       );
       const { engine } = makeEngine();
+
       await expect(
         engine.format(
           document,
@@ -856,6 +920,7 @@ describe(SubprocessEngine, () => {
         ),
       ).resolves.toBe("FORMATTED");
       expect(runs()[0]?.[0]).toBe("/slow/djlint");
+
       const before = probes();
       await engine.format(
         document,
@@ -863,6 +928,7 @@ describe(SubprocessEngine, () => {
         formattingOptions,
         liveToken(),
       );
+
       expect(probes()).toBe(before + 1);
     });
 
@@ -875,6 +941,7 @@ describe(SubprocessEngine, () => {
         throw makeExecaError({ exitCode: 1, stderr: "ImportError: boom" });
       });
       const { engine } = makeEngine();
+
       await expect(
         engine.format(document, config, formattingOptions, liveToken()),
       ).rejects.not.toBeInstanceOf(DjlintUnavailableError);
@@ -890,6 +957,7 @@ describe(SubprocessEngine, () => {
         return { exitCode: 9009, failed: true, stderr: "Python was not found", stdout: "" };
       });
       const { engine } = makeEngine();
+
       await expect(
         engine.format(document, makeConfig(), formattingOptions, liveToken()),
       ).rejects.toBeInstanceOf(DjlintUnavailableError);
@@ -906,6 +974,7 @@ describe(SubprocessEngine, () => {
         formattingOptions,
         liveToken(),
       );
+
       expect(runs()[0]?.[0]).toBe("/venv/python");
     });
 
@@ -920,6 +989,7 @@ describe(SubprocessEngine, () => {
         return { stdout: "FORMATTED" };
       });
       const { engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).resolves.toBe(
         "FORMATTED",
       );
@@ -939,6 +1009,7 @@ describe(SubprocessEngine, () => {
         return output;
       });
       const { engine } = makeEngine();
+
       await expect(
         engine.format(document, config, formattingOptions, liveToken()),
       ).rejects.toBeInstanceOf(DjlintUnavailableError);
@@ -951,6 +1022,7 @@ describe(SubprocessEngine, () => {
         throw cancelled;
       });
       const { engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).rejects.toBe(
         cancelled,
       );
@@ -964,6 +1036,7 @@ describe(SubprocessEngine, () => {
         throw error;
       });
       const { engine } = makeEngine();
+
       await expect(engine.format(document, config, formattingOptions, liveToken())).rejects.toBe(
         error,
       );
@@ -992,6 +1065,7 @@ describe(SubprocessEngine, () => {
         expect(runs()).toHaveLength(1);
       });
       source.cancel();
+
       await expect(pending).rejects.toMatchObject({ isCanceled: true });
     });
 
@@ -1000,6 +1074,7 @@ describe(SubprocessEngine, () => {
       const { engine } = makeEngine();
       const source = new vscode.CancellationTokenSource();
       source.cancel();
+
       await expect(
         engine.format(document, config, formattingOptions, source.token),
       ).rejects.toBeInstanceOf(vscode.CancellationError);

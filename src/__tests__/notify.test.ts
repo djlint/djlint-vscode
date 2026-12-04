@@ -14,6 +14,7 @@ describe(showWarning, () => {
     await showWarning("djLint: once", makeChannel());
     await showWarning("djLint: once", makeChannel());
     await showWarning("djLint: other", makeChannel());
+
     expect(control.shownWarnings).toStrictEqual(["djLint: once", "djLint: other"]);
   });
 
@@ -21,6 +22,7 @@ describe(showWarning, () => {
     await showWarning("djLint: again", makeChannel());
     forgetShownWarnings();
     await showWarning("djLint: again", makeChannel());
+
     expect(control.shownWarnings).toStrictEqual(["djLint: again", "djLint: again"]);
   });
 
@@ -28,6 +30,7 @@ describe(showWarning, () => {
     control.messageChoice = "Details";
     const channel = makeChannel();
     await showWarning("djLint: details", channel);
+
     expect(channel.shownCount).toBe(1);
   });
 });

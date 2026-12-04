@@ -57,8 +57,11 @@ describe(Formatter, () => {
         formattingOptions,
         liveToken(),
       )) as unknown as TextEditRecord[];
+
       expect(edits).toHaveLength(1);
+
       const [edit] = edits as [TextEditRecord];
+
       expect(edit.newText).toBe("FORMATTED");
       expect(edit.range.start).toMatchObject({ character: 0, line: 0 });
       expect(edit.range.end).toMatchObject({
@@ -73,6 +76,7 @@ describe(Formatter, () => {
         formattingOptions,
         liveToken(),
       )) as unknown as [TextEditRecord];
+
       expect(edits[0].range.end).toMatchObject({ character: 0, line: 1 });
     });
 
@@ -88,6 +92,7 @@ describe(Formatter, () => {
       const [call] = format.mock.calls;
       assert.isDefined(call, "the engine was never asked to format");
       const [seenDocument, config, options] = call;
+
       expect(seenDocument).toBe(document);
       expect(config.get("maxLineLength")).toBe(80);
       expect(options).toBe(formattingOptions);
@@ -101,6 +106,7 @@ describe(Formatter, () => {
         source.token,
       );
       source.cancel();
+
       await expect(pending).resolves.toBeUndefined();
     });
 
@@ -132,10 +138,14 @@ describe(Formatter, () => {
         status,
       );
       await formatter.provideDocumentFormattingEdits(document, formattingOptions, liveToken());
+
       expect(control.statusItems[0]?.text).toBe("djLint");
+
       failure = new Error("djLint failed");
       await formatter.provideDocumentFormattingEdits(document, formattingOptions, liveToken());
+
       expect(control.statusItems[0]?.text).toBe("$(warning) djLint");
+
       status.dispose();
     });
 
@@ -157,6 +167,7 @@ describe(Formatter, () => {
         formattingOptions,
         liveToken(),
       );
+
       await expect(first).resolves.toBeUndefined();
       await expect(second).resolves.toHaveLength(1);
     });
@@ -174,6 +185,7 @@ describe(Formatter, () => {
         formattingOptions,
         source.token,
       );
+
       await expect(
         formatter.provideDocumentFormattingEdits(
           makeDocument("/w/other.html", UGLY),
@@ -187,8 +199,11 @@ describe(Formatter, () => {
         settled = true;
       });
       await flush();
+
       expect(settled).toBe(false);
+
       source.cancel();
+
       await expect(slow).resolves.toBeUndefined();
     });
 
@@ -200,6 +215,7 @@ describe(Formatter, () => {
         liveToken(),
       );
       formatter.dispose();
+
       await expect(pending).resolves.toBeUndefined();
     });
   });
@@ -208,6 +224,7 @@ describe(Formatter, () => {
     it("registers for the configured languages", () => {
       control.configuration = { formatLanguages: ["html", "django-html"] };
       makeFormatter(async () => "").activate();
+
       expect(control.formattingProviders).toHaveLength(1);
       expect(control.formattingProviders[0]?.selector).toStrictEqual(["html", "django-html"]);
     });
@@ -215,6 +232,7 @@ describe(Formatter, () => {
     it("registers nothing for no languages", () => {
       control.configuration = { formatLanguages: [] };
       makeFormatter(async () => "").activate();
+
       expect(control.formattingProviders).toHaveLength(0);
     });
 
@@ -224,10 +242,12 @@ describe(Formatter, () => {
 
       control.configuration = { formatLanguages: ["jinja"] };
       fireWorkspaceEvent("config", changeOf("djlint.formatLanguages"));
+
       expect(control.formattingProviders.map((p) => p.selector)).toStrictEqual([["jinja"]]);
 
       control.configuration = { formatLanguages: [] };
       fireWorkspaceEvent("config", changeOf("djlint.formatLanguages"));
+
       expect(control.formattingProviders).toHaveLength(0);
     });
 
@@ -238,6 +258,7 @@ describe(Formatter, () => {
 
       control.configuration = { formatLanguages: ["jinja"] };
       fireWorkspaceEvent("config", changeOf("djlint.maxLineLength"));
+
       expect(control.formattingProviders).toStrictEqual([provider]);
     });
 
@@ -246,12 +267,14 @@ describe(Formatter, () => {
       const formatter = makeFormatter(async () => "");
       formatter.activate();
       formatter.dispose();
+
       expect(control.formattingProviders).toHaveLength(0);
     });
 
     it("puts its config listener in the extension's subscriptions", () => {
       const context = makeContext();
       new Formatter(context, makeEngines({})).activate();
+
       expect(context.subscriptions).toHaveLength(1);
     });
   });

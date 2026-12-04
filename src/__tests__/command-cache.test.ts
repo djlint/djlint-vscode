@@ -40,6 +40,7 @@ describe(CommandResolver, () => {
     const lint = resolver.resolve(deps, "ws", "dir");
     gate.resolve(void 0);
     const results = await Promise.all([format, lint]);
+
     expect(results.map(({ exec }) => exec)).toStrictEqual(["/bin/djlint", "/bin/djlint"]);
     expect(probes).toBe(1);
   });
@@ -53,14 +54,17 @@ describe(CommandResolver, () => {
     });
     await resolver.resolve(deps, "ws", "dir");
     await resolver.resolve(deps, "ws", "dir");
+
     expect(probes).toBe(1);
 
     vi.advanceTimersByTime(RESOLUTION_TTL_MS - 1);
     await resolver.resolve(deps, "ws", "dir");
+
     expect(probes).toBe(1);
 
     vi.advanceTimersByTime(1);
     await resolver.resolve(deps, "ws", "dir");
+
     expect(probes).toBe(2);
   });
 
@@ -75,6 +79,7 @@ describe(CommandResolver, () => {
       resolver.resolve(deps, "ws-a", "dir"),
       resolver.resolve(deps, "ws-b", "dir"),
     ]);
+
     expect(seen).toHaveLength(2);
   });
 
@@ -90,10 +95,12 @@ describe(CommandResolver, () => {
     const inFlight = resolver.resolve(deps, "ws", "dir");
     resolver.invalidate(); // e.g. the user runs djLint: Restart
     gate.resolve(void 0);
+
     await expect(inFlight).resolves.toMatchObject({ exec: "/bin/djlint" });
     expect(probes).toBe(1);
 
     await resolver.resolve(deps, "ws", "dir");
+
     expect(probes).toBe(2);
   });
 
@@ -112,6 +119,7 @@ describe(CommandResolver, () => {
     gates[0]?.resolve("1.0");
     await stale;
     gates[1]?.resolve("2.0");
+
     await expect(fresh).resolves.toMatchObject({ version: "2.0" });
     await expect(resolver.resolve(deps, "ws", "dir")).resolves.toMatchObject({ version: "2.0" });
     expect(calls).toBe(2);
@@ -126,18 +134,22 @@ describe(CommandResolver, () => {
       // oxlint-disable-next-line vitest/no-conditional-in-test -- inside a mock implementation, not the test's own logic
       return installed ? "1.44.2" : null;
     });
+
     await expect(resolver.resolve(deps, "ws", "dir")).rejects.toBeInstanceOf(
       DjlintUnavailableError,
     );
+
     const probesWhileMissing = probes;
 
     installed = true;
+
     await expect(resolver.resolve(deps, "ws", "dir")).rejects.toBeInstanceOf(
       DjlintUnavailableError,
     );
     expect(probes).toBe(probesWhileMissing);
 
     vi.advanceTimersByTime(RESOLUTION_TTL_MS);
+
     await expect(resolver.resolve(deps, "ws", "dir")).resolves.toMatchObject({
       exec: "/bin/djlint",
     });
@@ -150,6 +162,7 @@ describe(CommandResolver, () => {
       .mockRejectedValueOnce(new Error("boom"))
       .mockResolvedValue("1.44.2");
     const deps = makeDeps(probe);
+
     await expect(resolver.resolve(deps, "ws", "dir")).rejects.toThrow("boom");
     await expect(resolver.resolve(deps, "ws", "dir")).resolves.toMatchObject({ version: "1.44.2" });
     expect(probe).toHaveBeenCalledTimes(2);
@@ -160,11 +173,14 @@ describe(CommandResolver, () => {
     let installed = false;
     // oxlint-disable-next-line vitest/no-conditional-in-test -- inside a mock implementation, not the test's own logic
     const deps = makeDeps(async () => (installed ? "1.44.2" : null));
+
     await expect(resolver.resolve(deps, "ws", "dir")).rejects.toBeInstanceOf(
       DjlintUnavailableError,
     );
+
     installed = true;
     resolver.invalidate();
+
     await expect(resolver.resolve(deps, "ws", "dir")).resolves.toMatchObject({
       exec: "/bin/djlint",
     });

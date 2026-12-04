@@ -27,12 +27,14 @@ describe(readProject, () => {
       { rules: "a/../../shared/rules.yaml" },
       channel,
     );
+
     expect(read?.project.files).toStrictEqual({ ".outside/rules/rules.yaml": "rules" });
     expect(read?.pathOptions).toStrictEqual({ rules: "/project/.outside/rules/rules.yaml" });
   });
 
   it("drops a path setting it cannot read, with a warning", async () => {
     const read = await readProject(document("a.html"), { rules: "missing.yaml" }, channel);
+
     expect(read?.pathOptions).toStrictEqual({});
     expect(channel.of("warn").join()).toContain("missing.yaml");
   });
@@ -43,11 +45,13 @@ describe(readProject, () => {
       { rules: String.raw`D:\shared\rules.yaml` },
       channel,
     );
+
     expect(read?.pathOptions).toStrictEqual({});
   });
 
   it("has nothing to read outside a workspace folder", async () => {
     control.workspaceFolders = [];
+
     await expect(readProject(document("a.html"), {}, channel)).resolves.toBeUndefined();
   });
 
@@ -59,6 +63,7 @@ describe(readProject, () => {
       ["memfs://repo/app/templates/page.html", "not configuration"],
     ]);
     const read = await readProject(document("templates/sub/a.html"), {}, channel);
+
     expect(read?.project).toStrictEqual({
       cwd: "templates/sub",
       files: { "pyproject.toml": "root", "templates/djlint.toml": "nearest" },
@@ -73,12 +78,14 @@ describe(readProject, () => {
     ]);
     const readFile = vi.spyOn(workspace.fs, "readFile");
     const read = await readProject(document("templates/a.html"), {}, channel);
+
     expect(read?.project.files).toStrictEqual({ ".djlintrc": "root" });
     expect(readFile).toHaveBeenCalledOnce();
   });
 
   it("runs from the root for a document at the root", async () => {
     const read = await readProject(document("a.html"), {}, channel);
+
     expect(read?.project).toStrictEqual({ cwd: ".", files: {} });
   });
 
@@ -94,6 +101,7 @@ describe(readProject, () => {
       }
       return new TextEncoder().encode(control.files.get(uri.toString()));
     });
+
     await expect(readProject(document("a.html"), {}, channel)).rejects.toThrow(
       "Could not read .djlintrc: permission denied",
     );
@@ -102,6 +110,7 @@ describe(readProject, () => {
   it("reads an absolute path setting inside the folder as the project's own file", async () => {
     control.files = new Map([["memfs://repo/app/conf/rules.yaml", "rules"]]);
     const read = await readProject(document("a.html"), { rules: "/app/conf/rules.yaml" }, channel);
+
     expect(read?.project.files).toStrictEqual({ "conf/rules.yaml": "rules" });
     expect(read?.pathOptions).toStrictEqual({ rules: "/project/conf/rules.yaml" });
   });
@@ -109,6 +118,7 @@ describe(readProject, () => {
   it("reads the file a path setting names, and points the setting at it", async () => {
     control.files = new Map([["memfs://repo/app/conf/rules.yaml", "rules"]]);
     const read = await readProject(document("a.html"), { rules: "conf/rules.yaml" }, channel);
+
     expect(read?.project.files).toStrictEqual({ "conf/rules.yaml": "rules" });
     expect(read?.pathOptions).toStrictEqual({ rules: "/project/conf/rules.yaml" });
   });

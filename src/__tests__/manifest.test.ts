@@ -24,6 +24,7 @@ describe("the language IDs", () => {
 
   it("all have defaults that turn linting on", () => {
     const defaults = manifest.contributes.configurationDefaults;
+
     expect(Object.keys(defaults)).toStrictEqual(languages.map((language) => `[${language}]`));
     expect(
       Object.values(defaults).map((settings) => settings["djlint.enableLinting"]),
@@ -32,6 +33,7 @@ describe("the language IDs", () => {
 
   it("are all in the README's example", () => {
     const readme = readFileSync("README.md", "utf8");
+
     expect(readme).toContain(languages.map((language) => `[${language}]`).join(""));
   });
 });

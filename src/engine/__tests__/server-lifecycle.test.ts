@@ -95,6 +95,7 @@ describe("a language server", () => {
   it("starts for a run", async () => {
     const { engine } = makeEngine();
     await engine.lint(document, config, liveToken());
+
     expect(servers).toHaveLength(1);
   });
 
@@ -105,6 +106,7 @@ describe("a language server", () => {
     engine.dispose();
     finish();
     await run.catch(() => void 0);
+
     expect(servers).toHaveLength(0);
   });
 
@@ -115,6 +117,7 @@ describe("a language server", () => {
     fireEnvironmentChange();
     finish();
     await run.catch(() => void 0);
+
     expect(servers).toHaveLength(0);
   });
 
@@ -122,8 +125,11 @@ describe("a language server", () => {
     const { engine } = makeEngine();
     await engine.lint(document, config, liveToken());
     fireWorkspaceEvent("folders", { added: [], removed: [{ uri: Uri.file("/other") }] });
+
     expect(servers[0]?.isStopped).toBe(false);
+
     fireWorkspaceEvent("folders", { added: [], removed: [{ uri: Uri.file("/w") }] });
+
     expect(servers[0]?.isStopped).toBe(true);
   });
 });
@@ -143,6 +149,7 @@ describe("a language server that fails a run", () => {
     servers[0]?.lint.mockRejectedValueOnce(new ServerResponseError("x"));
     await engine.lint(document, config, liveToken());
     await engine.lint(document, config, liveToken());
+
     expect(servers).toHaveLength(1);
     expect(servers[0]?.lint).toHaveBeenCalledTimes(3);
     expect(servers[0]?.isStopped).toBe(false);
@@ -154,6 +161,7 @@ describe("a language server that fails a run", () => {
     const { engine } = makeEngine();
     await engine.lint(document, config, liveToken());
     servers[0]?.lint.mockRejectedValueOnce(new vscode.CancellationError());
+
     await expect(engine.lint(document, config, liveToken())).rejects.toBeInstanceOf(
       vscode.CancellationError,
     );
@@ -170,6 +178,7 @@ describe("a language server that fails a run", () => {
     });
     await engine.lint(document, config, liveToken());
     await engine.lint(document, config, liveToken());
+
     expect(servers).toHaveLength(2);
     expect(servers[1]?.lint).toHaveBeenCalledOnce();
   });

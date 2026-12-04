@@ -60,6 +60,7 @@ describe(EngineManager, () => {
 
   it("builds a bundled engine directly in an untrusted workspace", () => {
     control.isTrusted = false;
+
     expect(makeManager().engine).toBeInstanceOf(LazyEngine);
   });
 
@@ -73,9 +74,11 @@ describe(EngineManager, () => {
     const manager = makeManager();
     const { engine } = manager;
     const dispose = vi.spyOn(engine, "dispose");
+
     expect(manager.engine).toBe(engine);
 
     manager.reset();
+
     expect(dispose).toHaveBeenCalledOnce();
     expect(manager.engine).not.toBe(engine);
   });
@@ -90,10 +93,12 @@ describe(EngineManager, () => {
   it("picks up trust being granted on reset", () => {
     control.isTrusted = false;
     const manager = makeManager();
+
     expect(manager.engine).toBeInstanceOf(LazyEngine);
 
     control.isTrusted = true;
     manager.reset();
+
     expect(manager.engine).toBeInstanceOf(FallbackEngine);
   });
 
@@ -103,6 +108,7 @@ describe(EngineManager, () => {
       .engine.format(document, makeConfig(), formattingOptions, liveToken())
       .catch(() => void 0);
     const worker = await vi.waitFor(() => FakeWorker.latest);
+
     expect(worker.path).toBe(
       Uri.file(path.posix.join(extensionPath, "dist/pyodide-worker.cjs")).fsPath,
     );
@@ -118,8 +124,10 @@ describe(EngineManager, () => {
       .format(document, makeConfig(), formattingOptions, liveToken())
       .catch(() => void 0);
     const run = await vi.waitFor(() => FakeWorker.latest.lastRun);
+
     expect(run.cwd).toBeUndefined();
     expect(execa).not.toHaveBeenCalled();
+
     manager.dispose();
   });
 
@@ -134,8 +142,10 @@ describe(EngineManager, () => {
       )
       .catch(() => void 0);
     const run = await vi.waitFor(() => FakeWorker.latest.lastRun);
+
     expect(run.cwd).toBe(Uri.file("/w/sub").fsPath);
     expect(execa).not.toHaveBeenCalled();
+
     manager.dispose();
   });
 });

@@ -73,6 +73,7 @@ describe.each([
 ])("$file", ({ english, file }) => {
   it.each(locales)("%s translates every string, keeping what is not prose", (locale) => {
     const translation = readJson(file.replace("{0}", locale));
+
     expect(sorted(Object.keys(translation))).toStrictEqual(sorted(Object.keys(english)));
     expect(Object.entries(translation).filter(([, text]) => text.trim() === "")).toStrictEqual([]);
     expect(kept(translation)).toStrictEqual(kept(english));
@@ -86,12 +87,14 @@ describe("the English strings", () => {
       (sum, source) => sum + source.matchAll(/l10n\.t\(\s*"/gu).toArray().length,
       0,
     );
+
     expect(calls).toBeGreaterThan(0);
     expect(literals).toBe(calls);
   });
 
   it("of the code are the ones in l10n/bundle.l10n.json", () => {
     const bundle = readJson("l10n/bundle.l10n.json");
+
     expect(sorted(Object.keys(bundle))).toStrictEqual(sorted(messages));
     expect(Object.entries(bundle).filter(([key, value]) => key !== value)).toStrictEqual([]);
   });

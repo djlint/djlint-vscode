@@ -123,6 +123,7 @@ describe(PythonEnvironments, () => {
   describe("provider selection", () => {
     it("has no environment with neither extension installed", async () => {
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
     });
 
@@ -131,9 +132,11 @@ describe(PythonEnvironments, () => {
       await environments.getActive(void 0);
 
       control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
 
       environments.resetIfUnavailable();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
     });
 
@@ -145,6 +148,7 @@ describe(PythonEnvironments, () => {
 
       control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
       fireWorkspaceEvent("extensions");
+
       expect(onChange).toHaveBeenCalledOnce();
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
     });
@@ -157,6 +161,7 @@ describe(PythonEnvironments, () => {
       await environments.getActive(void 0);
 
       fireWorkspaceEvent("extensions");
+
       expect(onChange).not.toHaveBeenCalled();
     });
 
@@ -169,6 +174,7 @@ describe(PythonEnvironments, () => {
         control.extensions.set(ENVS_ID, envsExtension(environment("conda", ["run"])).extension);
         control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
         const { environments } = makeEnvironments();
+
         await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
       });
 
@@ -176,6 +182,7 @@ describe(PythonEnvironments, () => {
         const conda = environment("conda", ["run"]);
         control.extensions.set(ENVS_ID, envsExtension(conda).extension);
         const { environments } = makeEnvironments();
+
         await expect(environments.getActive(void 0)).resolves.toMatchObject({
           command: { args: ["run"] },
         });
@@ -227,6 +234,7 @@ describe(PythonEnvironments, () => {
         const { channel, environments } = makeEnvironments();
         const first = environments.getActive(void 0);
         await vi.advanceTimersByTimeAsync(ENVIRONMENT_TIMEOUT_MS);
+
         await expect(first).resolves.toBeNull();
         expect(channel.of("warn")).toHaveLength(1);
         await expect(environments.getActive(void 0)).resolves.toBeNull();
@@ -243,6 +251,7 @@ describe(PythonEnvironments, () => {
         await first;
         answer(environment("/late", []));
         await vi.advanceTimersByTimeAsync(0);
+
         expect(onChange).toHaveBeenCalledOnce();
       });
 
@@ -256,6 +265,7 @@ describe(PythonEnvironments, () => {
         environments.resetIfUnavailable();
         const second = environments.getActive(void 0);
         answer(environment("/py", []));
+
         await expect(second).resolves.toMatchObject({ command: { executable: "/py" } });
         expect(subscriptions()).toBe(1);
       });
@@ -270,10 +280,13 @@ describe(PythonEnvironments, () => {
         await vi.advanceTimersByTimeAsync(ENVIRONMENT_TIMEOUT_MS);
         await first;
         fireChange();
+
         expect(onChange).toHaveBeenCalledOnce();
+
         const second = environments.getActive(void 0);
         await vi.advanceTimersByTimeAsync(ENVIRONMENT_TIMEOUT_MS);
         await second;
+
         expect(lookups()).toBe(2);
       });
     });
@@ -285,6 +298,7 @@ describe(PythonEnvironments, () => {
       );
       control.extensions.set(PY_ID, classicExtension("/not/used").extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual({
         command: { args: ["run", "-p", "/env"], executable: "conda" },
       });
@@ -299,6 +313,7 @@ describe(PythonEnvironments, () => {
         }).extension,
       );
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual({
         command: { args: [], executable: "/py" },
       });
@@ -309,6 +324,7 @@ describe(PythonEnvironments, () => {
       control.extensions.set(ENVS_ID, envsExtension(null, { exportsApi: false }).extension);
       control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
     });
 
@@ -316,6 +332,7 @@ describe(PythonEnvironments, () => {
       control.extensions.set(ENVS_ID, envsExtension(null, { activateThrows: true }).extension);
       control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
       const { channel, environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
       expect(channel.of("warn").join()).toContain("boom");
     });
@@ -330,12 +347,14 @@ describe(PythonEnvironments, () => {
       });
       control.extensions.set(PY_ID, classicExtension("/usr/bin/python").extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
     });
 
     it("falls back to nothing when the classic API is unusable too", async () => {
       control.extensions.set(PY_ID, { activate: async () => ({}), exports: {}, isActive: true });
       const { channel, environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
       expect(channel.of("warn")).toHaveLength(1);
     });
@@ -345,6 +364,7 @@ describe(PythonEnvironments, () => {
       const { extension } = classicExtension("/usr/bin/python");
       control.extensions.set(PY_ID, { ...extension, activate, isActive: false });
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual(classicResult);
       expect(activate).toHaveBeenCalledOnce();
     });
@@ -361,6 +381,7 @@ describe(PythonEnvironments, () => {
         }).extension,
       );
       const { channel, environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
       expect(channel.of("warn").join()).toContain("interpreter is broken");
     });
@@ -368,6 +389,7 @@ describe(PythonEnvironments, () => {
     it("is null when Python Environments has none", async () => {
       control.extensions.set(ENVS_ID, envsExtension(void 0).extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
     });
 
@@ -377,6 +399,7 @@ describe(PythonEnvironments, () => {
       const { environments } = makeEnvironments();
       const uri = vscode.Uri.file("/w/a.html");
       await environments.getActive(uri);
+
       expect(envs.getEnvironment).toHaveBeenCalledExactlyOnceWith(uri);
     });
 
@@ -385,18 +408,21 @@ describe(PythonEnvironments, () => {
       envs.getEnvironment.mockRejectedValue(new Error("api down"));
       control.extensions.set(ENVS_ID, envs.extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
     });
 
     it("has no command when classic cannot name an executable", async () => {
       control.extensions.set(PY_ID, classicExtension(void 0).extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toStrictEqual({ command: null });
     });
 
     it("is null when classic cannot resolve the environment", async () => {
       control.extensions.set(PY_ID, classicExtension(null).extension);
       const { environments } = makeEnvironments();
+
       await expect(environments.getActive(void 0)).resolves.toBeNull();
     });
   });
@@ -418,11 +444,13 @@ describe(PythonEnvironments, () => {
         environments.getActive(void 0),
         environments.getActive(void 0),
       ]);
+
       expect(results.map((result) => result?.command?.executable)).toStrictEqual(["/py", "/py"]);
       expect(activations).toBe(1);
 
       environments.resetIfUnavailable();
       await environments.getActive(void 0);
+
       expect(activations).toBe(1);
     });
   });
@@ -452,26 +480,32 @@ describe(PythonEnvironments, () => {
     it("does not fire for an unchanged environment", async () => {
       const { fire, fired } = await watched(same);
       fire({ new: same, old: same, uri: void 0 });
+
       expect(fired()).toBe(0);
     });
 
     it("fires once for a real change, not again for its repeat", async () => {
       const { fire, fired } = await watched(same);
       fire({ new: other, old: same, uri: void 0 });
+
       expect(fired()).toBe(1);
+
       fire({ new: other, old: other, uri: void 0 });
+
       expect(fired()).toBe(1);
     });
 
     it("does not fire when the event only repeats what was last seen", async () => {
       const { fire, fired } = await watched(same);
       fire({ new: same, old: other, uri: void 0 });
+
       expect(fired()).toBe(0);
     });
 
     it("does not fire for a new scope whose event reports no change", async () => {
       const { fire, fired } = await watched(same);
       fire({ new: same, old: same, uri: vscode.Uri.file("/never/seen") });
+
       expect(fired()).toBe(0);
     });
 
@@ -483,6 +517,7 @@ describe(PythonEnvironments, () => {
       environments.onDidChange(listener);
       await environments.getActive(void 0);
       classic.fireChange();
+
       expect(listener).toHaveBeenCalledOnce();
     });
 
@@ -495,6 +530,7 @@ describe(PythonEnvironments, () => {
       await environments.getActive(void 0);
       environments.dispose();
       classic.fireChange();
+
       expect(listener).not.toHaveBeenCalled();
     });
   });
