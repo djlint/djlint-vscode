@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.8. When the formatter spreads a tag's attributes over lines, it no longer breaks a `style` value at the semicolon that ends a character reference such as `&quot;` or `&#39;`, so a CSS string written with them stays whole and the semicolon between two declarations is kept.
+
 ## [2026.12.3] - 2026-12-09
 
 - Bundle djLint 1.54.7. When the formatter spreads a tag's attributes over lines, it no longer breaks a `sizes` value inside a CSS function such as `max(125vw, calc(125vh * 2))`, or a `style` value at a semicolon inside a CSS string or `url(...)`. Neither is broken inside template code such as Mako's `${width | n,css_sizes}`. Each size in `sizes` gets its own line.
