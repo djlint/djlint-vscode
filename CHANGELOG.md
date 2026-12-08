@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.4] - 2026-12-09
+
 - Bundle djLint 1.54.8. When the formatter spreads a tag's attributes over lines, it no longer breaks a `style` value at the semicolon that ends a character reference such as `&quot;` or `&#39;`, so a CSS string written with them stays whole and the semicolon between two declarations is kept.
 
 ## [2026.12.3] - 2026-12-09
