@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.7. When the formatter spreads a tag's attributes over lines, it no longer breaks a `sizes` value inside a CSS function such as `max(125vw, calc(125vh * 2))`, or a `style` value at a semicolon inside a CSS string or `url(...)`. Neither is broken inside template code such as Mako's `${width | n,css_sizes}`. Each size in `sizes` gets its own line.
+
 ## [2026.12.2] - 2026-12-04
 
 - Bundle djLint 1.54.5. In a template tag written over several lines, the lines after a nested list, dict or call go back to its level even when the line that closes it starts with something else, as `"c"],` does.
