@@ -7,7 +7,7 @@
 name = "djlint-vscode"
 version = "0"
 requires-python = "==3.14.*"
-dependencies = ["djlint==1.54.6"]
+dependencies = ["djlint==1.54.7"]
 
 [dependency-groups]
 dev = [
