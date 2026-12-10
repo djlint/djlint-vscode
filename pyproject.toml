@@ -25,7 +25,7 @@ test = [
   { include-group = "zopfli" },
 ]
 test-ci = [
-  "pytest-github-actions-annotate-failures==0.4.2",
+  "pytest-github-actions-annotate-failures==0.4.3",
   { include-group = "test" },
 ]
 # For build/zopfli_zip.py.
