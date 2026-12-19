@@ -12,7 +12,7 @@ dependencies = ["djlint==1.54.9"]
 [dependency-groups]
 dev = [
   "covdefaults==2.3.0",
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.7",
   { include-group = "test" },
