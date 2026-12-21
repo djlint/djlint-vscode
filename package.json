@@ -87,7 +87,7 @@
     "oxlint-tsgolint": "7.0.2009",
     "path-browserify": "1.0.1",
     "pyodide": "314.0.8",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2",
     "vscode-languageserver-types": "3.18.6"
   },
