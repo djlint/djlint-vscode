@@ -60,10 +60,10 @@ export function serve(host: WorkerHost): void {
     if (!(namespace instanceof pyodide.ffi.PyDict)) {
       throw new TypeError("toPy gave no dict");
     }
-    pyodide.runPython(UNPACK, { globals: namespace });
+    pyodide.runPython(UNPACK, { filename: "unpack.py", globals: namespace });
     namespace.get("unpack")(PACKAGES);
     namespace.destroy();
-    pyodide.runPython(GLUE);
+    pyodide.runPython(GLUE, { filename: "glue.py" });
     const version = pyodide.runPython(
       'import importlib.metadata; importlib.metadata.version("djlint")',
     ) as string;

@@ -8,9 +8,7 @@ unpacks into site-packages: it comes out smaller than the wheels one by one, in
 the VSIX and on the web, where it's one download instead of one per wheel. In
 Pyodide, a zip unpacks in under half the time a tar takes, and zstd
 decompresses faster than xz, whose archive is only 6% smaller. Their modules
-lose comments, docstrings and layout. Nothing else in them changes, so they run
-as under `python -OO` with asserts kept, and a traceback still names the
-functions, though no longer the lines of the source.
+are minified too: they run as under `python -OO` with asserts kept.
 
 The packages leave out the test suites some of them ship, and a file that more
 than one wheel ships goes in once (cssbeautifier ships all of jsbeautifier).
@@ -25,34 +23,14 @@ from __future__ import annotations
 import base64
 import csv
 import hashlib
-import importlib.util
 import io
 import sys
 import zipfile
 from compression import zstd
 from pathlib import Path, PurePosixPath
 
-import python_minifier
-
+from minify_python import minify
 from zopfli_zip import rewrite
-
-
-def minify(source: bytes) -> bytes:
-    """Drop the comments, docstrings and layout of a module, and nothing else."""
-    return python_minifier.minify(
-        importlib.util.decode_source(source),
-        remove_annotations=False,
-        remove_pass=False,
-        remove_literal_statements=True,
-        combine_imports=False,
-        hoist_literals=False,
-        rename_locals=False,
-        remove_object_base=False,
-        convert_posargs_to_args=False,
-        remove_explicit_return_none=False,
-        remove_builtin_exception_brackets=False,
-        constant_folding=False,
-    ).encode()
 
 
 def shrink_stdlib(stdlib: Path) -> None:

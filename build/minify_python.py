@@ -1,74 +1,118 @@
-"""Minify Python for the bundle, for build/esbuild-worker.mjs.
+# /// script
+# requires-python = ">=3.14"
+# ///
+"""Make Python source smaller without spoiling its tracebacks.
 
-Usage: python minify_python.py [GLOBAL...] < SOURCE > MINIFIED
+Usage: uv run build/minify_python.py < SOURCE > MINIFIED
 
-python-minifier removes the annotations, but not what only they need: the
-imports under `if TYPE_CHECKING:`, TYPE_CHECKING itself and the future import
-of annotations. These go first. The GLOBALs keep their names, for the code that
-calls them.
+Comments and docstrings go, and so does all but one space per level of the
+indentation. The rest stays as written, each line where it was, so a traceback
+shows the code and the line numbers of the original source.
+
+djLint has the same in npm/minify_python.py, without the command line: change
+both.
 """
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import sys
-
-import python_minifier
-
-
-def _is_type_checking(test: ast.expr) -> bool:
-    if isinstance(test, ast.Name):
-        return test.id == "TYPE_CHECKING"
-    return (
-        isinstance(test, ast.Attribute)
-        and test.attr == "TYPE_CHECKING"
-        and isinstance(test.value, ast.Name)
-        and test.value.id == "typing"
-    )
+import tokenize
+from io import StringIO
 
 
-def _without(node: ast.ImportFrom, name: str) -> list[ast.stmt]:
-    names = [alias for alias in node.names if alias.name != name]
-    if not names:
-        return []
-    node.names = names
-    return [node]
+def _drop_strings(tree: ast.Module, lines: list[str]) -> None:
+    """Drop the statements that are only a string, from the tree and the lines.
+
+    One that shares a line with other code stays.
+    """
+    for node in ast.walk(tree):
+        for field in ("body", "orelse", "finalbody"):
+            body = getattr(node, field, None)
+            # A lambda's body is an expression.
+            if not isinstance(body, list) or not body:
+                continue
+            kept: list[ast.stmt] = []
+            for statement in body:
+                match statement:
+                    case ast.Expr(ast.Constant(str()), lineno=first, end_lineno=int(last)):
+                        # The columns of a syntax tree count bytes.
+                        before = lines[first - 1].encode()[: statement.col_offset]
+                        after = lines[last - 1].encode()[statement.end_col_offset :].lstrip()
+                        if not before.strip() and (not after or after.startswith(b"#")):
+                            lines[first - 1 : last] = [""] * (last - first + 1)
+                            continue
+                    case _:
+                        pass
+                kept.append(statement)
+            if not kept:
+                # The syntax needs a statement there.
+                first = body[0].lineno
+                lines[first - 1] = " " * body[0].col_offset + "0"
+                zero = ast.Constant(0, lineno=first, end_lineno=first)
+                kept.append(ast.Expr(zero, lineno=first, end_lineno=first))
+            body[:] = kept
 
 
-def _strip(statement: ast.stmt) -> list[ast.stmt]:
-    if isinstance(statement, ast.If) and _is_type_checking(statement.test):
-        return statement.orelse
-    if isinstance(statement, ast.ImportFrom) and statement.level == 0:
-        if statement.module == "__future__":
-            return _without(statement, "annotations")
-        if statement.module == "typing":
-            return _without(statement, "TYPE_CHECKING")
-    return [statement]
+def _drop_layout(lines: list[str]) -> None:
+    """Drop the comments and cut the indentation down."""
+    indents: dict[int, int] = {}
+    level = nested = last = 0
+    starts_statement = True
+    source = StringIO("\n".join(lines))
+    for kind, _, (row, column), (end_row, _), _ in tokenize.generate_tokens(source.readline):
+        if kind in {tokenize.INDENT, tokenize.DEDENT}:
+            level += 1 if kind == tokenize.INDENT else -1
+            continue
+        if kind == tokenize.ENDMARKER:
+            break
+        # An f-string can show its own code, as f"{x = }" does, so it stays as it is.
+        name = tokenize.tok_name[kind]
+        nested -= name.endswith("STRING_END")
+        if not nested:
+            if kind == tokenize.COMMENT:
+                lines[row - 1] = lines[row - 1][:column].rstrip()
+            # A line that begins inside a string isn't the code's to indent.
+            if row > last:
+                indents[row - 1] = level if starts_statement else 0
+        nested += name.endswith("STRING_START")
+        last = end_row
+        if kind not in {tokenize.COMMENT, tokenize.NL}:
+            starts_statement = kind == tokenize.NEWLINE
+    for index, indent in indents.items():
+        code = lines[index].lstrip()
+        lines[index] = " " * indent + code if code else ""
 
 
-def strip_typing(source: str) -> str:
-    """Drop what only type checkers and annotations use, at the module's top level."""
-    module = ast.parse(source)
-    module.body = [kept for statement in module.body for kept in _strip(statement)]
-    if any(isinstance(node, ast.Name) and node.id == "TYPE_CHECKING" for node in ast.walk(module)):
-        msg = "TYPE_CHECKING is used other than in an `if` at the top level"
-        raise SystemExit(msg)
-    return ast.unparse(module)
+def _shape(tree: ast.Module) -> tuple[str, list[tuple[int | None, int | None]]]:
+    """Give the code of a module and the lines each piece of it is on."""
+    return ast.dump(tree), [
+        (getattr(node, "lineno", None), getattr(node, "end_lineno", None))
+        for node in ast.walk(tree)
+        # A block ends earlier without the string it ended with.
+        if not isinstance(getattr(node, "body", None), list)
+    ]
 
 
-def minify(source: str, preserve_globals: list[str]) -> str:
-    return python_minifier.minify(
-        strip_typing(source),
-        remove_literal_statements=True,
-        rename_globals=True,
-        preserve_globals=preserve_globals,
-    )
+def minify(source: bytes) -> bytes:
+    text = importlib.util.decode_source(source)
+    tree = ast.parse(text)
+    lines = text.split("\n")
+    # A module that reads its own docstring keeps every string.
+    if not any(isinstance(node, ast.Name) and node.id == "__doc__" for node in ast.walk(tree)):
+        _drop_strings(tree, lines)
+    _drop_layout(lines)
+    minified = "\n".join(lines).rstrip("\n")
+    if _shape(ast.parse(minified)) != _shape(tree):
+        msg = "minifying changed the code or moved its lines"
+        raise ValueError(msg)
+    return minified.encode()
 
 
 def main() -> None:
     # As bytes, so that Windows neither reads in its code page nor writes CRLF.
-    source = sys.stdin.buffer.read().decode()
-    sys.stdout.buffer.write(minify(source, sys.argv[1:]).encode())
+    sys.stdout.buffer.write(minify(sys.stdin.buffer.read()))
 
 
 if __name__ == "__main__":

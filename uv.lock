@@ -216,22 +216,16 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "python-minifier" },
     { name = "ruff" },
     { name = "zopfli" },
 ]
-minify = [
-    { name = "python-minifier" },
-]
 test = [
     { name = "pytest" },
-    { name = "python-minifier" },
     { name = "zopfli" },
 ]
 test-ci = [
     { name = "pytest" },
     { name = "pytest-github-actions-annotate-failures" },
-    { name = "python-minifier" },
     { name = "zopfli" },
 ]
 zopfli = [
@@ -247,20 +241,16 @@ dev = [
     { name = "mypy", specifier = "==2.5.0" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
-    { name = "python-minifier", specifier = "==3.4.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "zopfli", specifier = "==0.4.3" },
 ]
-minify = [{ name = "python-minifier", specifier = "==3.4.0" }]
 test = [
     { name = "pytest", specifier = "==9.2.0" },
-    { name = "python-minifier", specifier = "==3.4.0" },
     { name = "zopfli", specifier = "==0.4.3" },
 ]
 test-ci = [
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-github-actions-annotate-failures", specifier = "==0.4.3" },
-    { name = "python-minifier", specifier = "==3.4.0" },
     { name = "zopfli", specifier = "==0.4.3" },
 ]
 zopfli = [{ name = "zopfli", specifier = "==0.4.3" }]
@@ -460,15 +450,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/3b/6e2d0ecc1d8bde46a6c5d264b9c39d4795164bfa6cb7782d9b86c9f0c2d8/pytest_github_actions_annotate_failures-0.4.3.tar.gz", hash = "sha256:f928cb11af8272ec3eadd51bba8e6395cc3d7f54cf2652b73127b2394f055854", size = 14065, upload-time = "2026-12-06T21:26:16.587Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5e/8e/026f853a991aeffc9cc3434b2146aa68e71c7159e6de92df20009bbfc798/pytest_github_actions_annotate_failures-0.4.3-py3-none-any.whl", hash = "sha256:6a9cb6ba8e437f9933d007334824d561bf9f452b05823cefd456b7f8dc240eeb", size = 6256, upload-time = "2026-12-06T21:26:15.735Z" },
-]
-
-[[package]]
-name = "python-minifier"
-version = "3.4.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/42/7b/8213476f0f18924bffeb11e8d6b1ebd2bd2c930e2bda098bda719b794163/python_minifier-3.4.0.tar.gz", hash = "sha256:ead3a340c31efee62851ba33cfd998b16816132be794adf3d192ce0bdf5fbca7", size = 97657, upload-time = "2026-09-29T08:58:18.569Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/38/459f2cc6c3d0f696e8a37476f32ee95353489e8ed541bba654fd5b413551/python_minifier-3.4.0-py3-none-any.whl", hash = "sha256:48694e7d4fb6d9cf3c3b356bfee93374434f2b437aa1ad3cca3fe563f70cc604", size = 66293, upload-time = "2026-09-29T08:58:17.313Z" },
 ]
 
 [[package]]
