@@ -297,6 +297,9 @@ try {
   writeFileSync(
     path.join(project, "project_rule.py"),
     [
+      "import cProfile, pydoc, smtplib, xmlrpc.server",
+      "",
+      "",
       "def run(rule, config, html, filepath, line_ends, *args, **kwargs):",
       '    return [{"code": rule["name"], "line": "0:0", "match": "",',
       '             "message": rule["message"]}]',
