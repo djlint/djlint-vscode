@@ -235,6 +235,12 @@ expect(
   [],
 );
 
+const error = await call("lint", IMG, { options: { no_such_option: true } }).catch(String);
+const { line, text } =
+  /File \\"glue\.py\\", line (?<line>\d+), in run\\n +(?<text>.+?)\\n/u.exec(error)?.groups ?? {};
+const glue = readFileSync("src/engine/pyodide/glue.py", "utf8").split("\n");
+expect("a traceback shows the source and its line", text, glue[Number(line) - 1]?.trim() ?? "");
+
 const project = mkdtempSync(path.join(tmpdir(), "djlint-verify-"));
 try {
   const folder = path.join(project, "templates");

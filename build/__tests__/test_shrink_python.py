@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+import minify_python
 import shrink_python
 
 if TYPE_CHECKING:
@@ -50,7 +51,7 @@ def run(source: bytes) -> dict[str, object]:
 
 
 def test_minify_keeps_what_the_code_does() -> None:
-    minified = shrink_python.minify(MODULE)
+    minified = minify_python.minify(MODULE)
 
     assert b"docstring" not in minified
     assert b"comment" not in minified
@@ -80,7 +81,7 @@ def test_shrink_stdlib_keeps_every_module_and_minifies_it(tmp_path: Path) -> Non
 
     with zipfile.ZipFile(stdlib) as archive:
         assert archive.namelist() == list(entries)
-        assert archive.read("email/__init__.py") == b"X=1"
+        assert archive.read("email/__init__.py") == b"\nX = 1"
         assert archive.read("re/data.txt") == b"# Not Python.\n"
     assert list(tmp_path.iterdir()) == [stdlib]
 
@@ -121,7 +122,7 @@ def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
 
     shrink_python.pack_wheels(packages, [wheel, other])
 
-    minified = shrink_python.minify(MODULE)
+    minified = minify_python.minify(MODULE)
     record = (
         f"pkg/__init__.py,{record_hash(minified)},{len(minified)}\n"
         f"pkg-1.0.dist-info/METADATA,{record_hash(metadata)},{len(metadata)}\n"
@@ -131,7 +132,7 @@ def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
     assert read_zip_zst(packages) == [
         ("pkg-1.0.dist-info/METADATA", metadata),
         ("pkg-1.0.dist-info/RECORD", record.encode()),
-        ("other.py", b"Y=2"),
+        ("other.py", b"\nY = 2"),
         ("pkg/__init__.py", minified),
     ]
 

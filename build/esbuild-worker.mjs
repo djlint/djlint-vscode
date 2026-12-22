@@ -52,25 +52,11 @@ if (target == null || positionals.length > 1) {
  * @returns {string}
  */
 function minifyPython(source) {
-  return execFileSync(
-    "uv",
-    [
-      "run",
-      "--quiet",
-      // Keeps the project's .venv as it is.
-      "--isolated",
-      "--locked",
-      "--only-group",
-      "minify",
-      "--",
-      "python",
-      "build/minify_python.py",
-      // The worker calls run() and unpack() by their names.
-      "run",
-      "unpack",
-    ],
-    { encoding: "utf8", input: source, stdio: ["pipe", "pipe", "inherit"] },
-  );
+  return execFileSync("uv", ["run", "--quiet", "build/minify_python.py"], {
+    encoding: "utf8",
+    input: source,
+    stdio: ["pipe", "pipe", "inherit"],
+  });
 }
 
 /** @type {Plugin} */

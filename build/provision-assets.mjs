@@ -326,8 +326,6 @@ try {
       "--isolated",
       "--locked",
       "--only-group",
-      "minify",
-      "--only-group",
       "zopfli",
       "--",
       "python",
