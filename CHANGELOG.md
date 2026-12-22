@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.10. It only changes how djLint treats a byte order mark at the start of a file, which VS Code leaves out of the text it gives the extension, so nothing changes in the extension.
+
 ## [2026.12.5] - 2026-12-16
 
 - Bundle djLint 1.54.9. It only changes which files the command line picks up, so nothing changes in the extension.
