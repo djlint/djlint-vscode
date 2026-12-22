@@ -66,44 +66,23 @@ def test_minify_keeps_what_the_code_does() -> None:
         point(-2).norm()  # type: ignore[operator]
 
 
-def excluded_entries() -> dict[str, bytes]:
-    return {
-        name if name.endswith(".py") else f"{name}/__init__.py": b""
-        for name in sorted(shrink_python.EXCLUDED)
-    }
-
-
-def test_shrink_stdlib_drops_the_excluded_and_minifies_the_rest(tmp_path: Path) -> None:
-    kept = {
+def test_shrink_stdlib_keeps_every_module_and_minifies_it(tmp_path: Path) -> None:
+    entries = {
         "email/": b"",
         "email/__init__.py": b"# Comment.\nX = 1\n",
-        "pdb.py": b"",
-        "profile_helper.py": b"",
+        "pydoc.py": b"",
         "re/data.txt": b"# Not Python.\n",
-        "sqlite3/__init__.py": b"",
-        "unittest/__init__.py": b"",
+        "smtplib.py": b"",
     }
-    stdlib = make_zip(tmp_path / "python_stdlib.zip", kept | excluded_entries())
+    stdlib = make_zip(tmp_path / "python_stdlib.zip", entries)
 
     shrink_python.shrink_stdlib(stdlib)
 
     with zipfile.ZipFile(stdlib) as archive:
-        assert archive.namelist() == list(kept)
+        assert archive.namelist() == list(entries)
         assert archive.read("email/__init__.py") == b"X=1"
         assert archive.read("re/data.txt") == b"# Not Python.\n"
     assert list(tmp_path.iterdir()) == [stdlib]
-
-
-def test_shrink_stdlib_stops_when_an_excluded_module_is_gone(tmp_path: Path) -> None:
-    entries = excluded_entries()
-    del entries["cProfile.py"]
-    stdlib = make_zip(tmp_path / "python_stdlib.zip", entries)
-    before = stdlib.read_bytes()
-
-    with pytest.raises(SystemExit, match=r"has no cProfile\.py: update EXCLUDED"):
-        shrink_python.shrink_stdlib(stdlib)
-
-    assert stdlib.read_bytes() == before
 
 
 def record_hash(data: bytes) -> str:

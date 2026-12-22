@@ -42,14 +42,15 @@ def test_keeps_the_entries_and_deflates_them_smaller(tmp_path: Path) -> None:
         assert after[3].compress_type == zipfile.ZIP_STORED
 
 
-def test_drops_what_edit_returns_none_for(tmp_path: Path) -> None:
+def test_writes_what_edit_returns(tmp_path: Path) -> None:
     archive = tmp_path / "archive.zip"
     with zipfile.ZipFile(archive, "w") as source:
         source.writestr("a.py", TEXT)
         source.writestr("b.py", TEXT)
 
-    zopfli_zip.rewrite(archive, lambda name, data: None if name == "a.py" else data)
+    zopfli_zip.rewrite(archive, lambda name, data: b"x = 1" if name == "a.py" else data)
 
     with zipfile.ZipFile(archive) as rewritten:
-        assert rewritten.namelist() == ["b.py"]
+        assert rewritten.namelist() == ["a.py", "b.py"]
+        assert rewritten.read("a.py") == b"x = 1"
         assert rewritten.read("b.py") == TEXT

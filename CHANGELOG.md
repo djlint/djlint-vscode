@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A `python_module` rule run by the bundled djLint can import `pydoc`, `cProfile`, `smtplib`, `xmlrpc`, `wsgiref` and the other standard library modules that 2026.12.0 left out, and so can the packages it uses. The extension is about 100 KB bigger to download.
+
 ## [2026.12.6] - 2026-12-22
 
 - Bundle djLint 1.54.10. It only changes how djLint treats a byte order mark at the start of a file, which VS Code leaves out of the text it gives the extension, so nothing changes in the extension.

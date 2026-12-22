@@ -15,11 +15,9 @@ functions, though no longer the lines of the source.
 The packages leave out the test suites some of them ship, and a file that more
 than one wheel ships goes in once (cssbeautifier ships all of jsbeautifier).
 
-The standard library also loses what no djLint rule would import: tools that
-nothing imports from code (the profilers, pydoc, trace, tabnanny, pickletools
-and zipapp), and the clients and servers of network protocols, which need
-sockets that Pyodide doesn't have. Everything else stays, as a rule module can
-import it and it works in Pyodide, even if only as far as the import.
+The standard library keeps every module Pyodide ships: a rule module, or a
+package it uses, can import any of them, even one that then can't do its work
+in Pyodide, such as smtplib without sockets.
 """
 
 from __future__ import annotations
@@ -37,23 +35,6 @@ from pathlib import Path, PurePosixPath
 import python_minifier
 
 from zopfli_zip import rewrite
-
-EXCLUDED = frozenset({
-    "cProfile.py",
-    "ftplib.py",
-    "imaplib.py",
-    "pickletools.py",
-    "poplib.py",
-    "profile.py",
-    "pstats.py",
-    "pydoc.py",
-    "smtplib.py",
-    "tabnanny.py",
-    "trace.py",
-    "wsgiref",
-    "xmlrpc",
-    "zipapp.py",
-})
 
 
 def minify(source: bytes) -> bytes:
@@ -74,23 +55,8 @@ def minify(source: bytes) -> bytes:
     ).encode()
 
 
-def _top_level(name: str) -> str:
-    return name.split("/", 1)[0]
-
-
 def shrink_stdlib(stdlib: Path) -> None:
-    with zipfile.ZipFile(stdlib) as archive:
-        missing = EXCLUDED - {_top_level(name) for name in archive.namelist()}
-    if missing:
-        msg = f"{stdlib} has no {', '.join(sorted(missing))}: update EXCLUDED"
-        raise SystemExit(msg)
-
-    def edit(name: str, data: bytes) -> bytes | None:
-        if _top_level(name) in EXCLUDED:
-            return None
-        return minify(data) if name.endswith(".py") else data
-
-    rewrite(stdlib, edit)
+    rewrite(stdlib, lambda name, data: minify(data) if name.endswith(".py") else data)
 
 
 def _record(record: bytes, files: dict[str, bytes], changed: dict[str, bytes]) -> bytes:

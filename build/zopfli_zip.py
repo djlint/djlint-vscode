@@ -44,17 +44,10 @@ def _unchanged(_name: str, data: bytes) -> bytes:
     return data
 
 
-def rewrite(archive: Path, edit: Callable[[str, bytes], bytes | None] = _unchanged) -> None:
-    """Deflate the entries of `archive` as `edit` returns them, given each name and content.
-
-    An entry it returns None for is dropped.
-    """
+def rewrite(archive: Path, edit: Callable[[str, bytes], bytes] = _unchanged) -> None:
+    """Deflate the entries of `archive` as `edit` returns them, given each name and content."""
     with zipfile.ZipFile(archive) as source:
-        entries = [
-            (info, edited)
-            for info in source.infolist()
-            if (edited := edit(info.filename, source.read(info))) is not None
-        ]
+        entries = [(info, edit(info.filename, source.read(info))) for info in source.infolist()]
     entry_data = bytearray()
     directory = bytearray()
     for info, data in entries:
