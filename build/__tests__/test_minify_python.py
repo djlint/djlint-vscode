@@ -55,6 +55,11 @@ def test_leaves_a_statement_where_only_strings_were() -> None:
     assert minify('def f():\n    """One."""\n    """Two."""\nf()\n') == "def f():\n 0\n\nf()"
 
 
+def test_indents_a_line_with_only_a_backslash() -> None:
+    source = "def f():\n    x = 1\n    \\\n    return x + \\\n        \\\n        1\n"
+    assert minify(source) == "def f():\n x = 1\n \\\n return x + \\\n\\\n1"
+
+
 def test_keeps_a_string_that_shares_its_line() -> None:
     source = 'def f(): "One."; return 1'
     assert minify(source) == source
