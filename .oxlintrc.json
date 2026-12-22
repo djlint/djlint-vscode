@@ -142,7 +142,6 @@
         "jsdoc/require-param-description": "off",
         "jsdoc/require-returns-description": "off",
         "node/no-sync": "off",
-        "typescript/no-unsafe-type-assertion": "off",
         "unicorn/no-await-expression-member": "off"
       }
     },
