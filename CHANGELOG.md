@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.12. What follows a line that closes several tags or blocks, such as `</span></a>` or `{% endif %}{% endfor %}text`, that closes one tag and opens another, such as `</a>, <a href="/">`, or that has a whole tag after a closed block, such as `{% endif %}<em>text</em>`, is no longer indented too deep. Before, the rest of the enclosing block, or of the file, was misaligned.
+
 ## [2026.12.7] - 2026-12-23
 
 - A `python_module` rule run by the bundled djLint can import `pydoc`, `cProfile`, `smtplib`, `xmlrpc`, `wsgiref` and the other standard library modules that 2026.12.0 left out, and so can the packages it uses. The extension is about 80 KB bigger to download.
