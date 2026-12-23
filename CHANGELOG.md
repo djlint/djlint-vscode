@@ -4,6 +4,7 @@
 
 - A `python_module` rule run by the bundled djLint can import `pydoc`, `cProfile`, `smtplib`, `xmlrpc`, `wsgiref` and the other standard library modules that 2026.12.0 left out, and so can the packages it uses. The extension is about 80 KB bigger to download.
 - When the bundled djLint fails, the traceback in the Output panel shows the code and the line numbers of the Python source again, for djLint, its dependencies, the standard library and the extension's own Python. Since the bundled Python lost its comments and docstrings, the numbers were those of the shortened files.
+- Bundle djLint 1.54.11. It only changes the npm packages of djLint, so nothing changes in the extension.
 
 ## [2026.12.6] - 2026-12-22
 
