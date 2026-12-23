@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.8] - 2026-12-23
+
 - Bundle djLint 1.54.12. What follows a line that closes several tags or blocks, such as `</span></a>` or `{% endif %}{% endfor %}text`, that closes one tag and opens another, such as `</a>, <a href="/">`, or that has a whole tag after a closed block, such as `{% endif %}<em>text</em>`, is no longer indented too deep. Before, the rest of the enclosing block, or of the file, was misaligned.
 
 ## [2026.12.7] - 2026-12-23
