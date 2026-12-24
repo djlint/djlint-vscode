@@ -1,6 +1,6 @@
 // Assembles assets/pyodide/: the Pyodide runtime, and djLint and what djLint
-// needs packed into one archive, every file verified against its sha256, plus
-// the licenses of all of it.
+// needs packed into one archive with the patterns djLint compiles, every file
+// verified against its sha256, plus the licenses of all of it.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+
+import { loadPyodide } from "pyodide";
 
 import { download } from "./download.mjs";
 import { pyodideLicenses } from "./pyodide-licenses.mjs";
@@ -25,7 +27,7 @@ import { pyodideLicenses } from "./pyodide-licenses.mjs";
 
 const PYTHON_LICENSES = "assets/python-licenses.txt";
 const OUT = "assets/pyodide";
-// The wheels, until they're packed into OUT.
+// The wheels and the patterns, until they're packed into OUT.
 const WHEELS = mkdtempSync(path.join(tmpdir(), "djlint-wheels-"));
 
 const PYODIDE_DIR = path.dirname(createRequire(import.meta.url).resolve("pyodide/package.json"));
@@ -289,6 +291,30 @@ function writePythonLicenses(wheels, python) {
   );
 }
 
+/**
+ * Has djLint compile its patterns, which takes half the time it needs to start.
+ *
+ * @param {string[]} wheels
+ * @returns {Promise<string>} The file it saved them to.
+ */
+async function savePatterns(wheels) {
+  const pyodide = await loadPyodide();
+  for (const wheel of wheels) {
+    // A Uint8Array: Pyodide takes no Node Buffer.
+    pyodide.unpackArchive(new Uint8Array(readFileSync(`${WHEELS}/${wheel}`)), "whl");
+  }
+  pyodide.runPython(readFileSync("build/save_patterns.py", "utf8"), {
+    filename: "save_patterns.py",
+  });
+  pyodide.mountNodeFS("/wheels", WHEELS);
+  const copy = String(
+    pyodide.runPython(
+      "import shutil; from djlint import patterns; shutil.copy(patterns._FILE, '/wheels')",
+    ),
+  );
+  return `${WHEELS}/${path.posix.basename(copy)}`;
+}
+
 const lock = copyPyodideCore();
 const python = pythonVersion(lock);
 
@@ -340,6 +366,7 @@ try {
       "build/shrink_python.py",
       `${OUT}/python_stdlib.zip`,
       `${OUT}/packages.zip.zst`,
+      await savePatterns(wheels),
       ...wheels.map((wheel) => `${WHEELS}/${wheel}`),
     ],
     { stdio: "inherit" },

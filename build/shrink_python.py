@@ -1,6 +1,6 @@
 """Make the Python of the bundle smaller: Pyodide's standard library and the packages.
 
-Usage: python shrink_python.py PYTHON_STDLIB_ZIP PACKAGES_ZIP_ZST WHEEL...
+Usage: python shrink_python.py PYTHON_STDLIB_ZIP PACKAGES_ZIP_ZST PATTERNS WHEEL...
 
 The standard library is rewritten in place, with Zopfli. The wheels are packed
 into one stored zip archive compressed whole with zstd, which the worker
@@ -12,6 +12,7 @@ are minified too: they run as under `python -OO` with asserts kept.
 
 The packages leave out the test suites some of them ship, and a file that more
 than one wheel ships goes in once (cssbeautifier ships all of jsbeautifier).
+PATTERNS, what save_patterns.py had djLint save, goes where djLint looks for it.
 
 The standard library keeps every module Pyodide ships: a rule module, or a
 package it uses, can import any of them, even one that then can't do its work
@@ -49,8 +50,8 @@ def _record(record: bytes, files: dict[str, bytes], changed: dict[str, bytes]) -
     return out.getvalue().encode()
 
 
-def pack_wheels(out: Path, wheels: list[Path]) -> None:
-    packed: dict[str, bytes] = {}
+def pack_wheels(out: Path, patterns: Path, wheels: list[Path]) -> None:
+    packed = {f"djlint/__pycache__/{patterns.name}": patterns.read_bytes()}
     for wheel in wheels:
         with zipfile.ZipFile(wheel) as archive:
             files = {
@@ -77,9 +78,9 @@ def pack_wheels(out: Path, wheels: list[Path]) -> None:
 
 
 def main() -> None:
-    stdlib, packages, *wheels = sys.argv[1:]
+    stdlib, packages, patterns, *wheels = sys.argv[1:]
     shrink_stdlib(Path(stdlib))
-    pack_wheels(Path(packages), [Path(wheel) for wheel in wheels])
+    pack_wheels(Path(packages), Path(patterns), [Path(wheel) for wheel in wheels])
 
 
 if __name__ == "__main__":

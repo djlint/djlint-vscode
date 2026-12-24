@@ -118,9 +118,11 @@ def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
         tmp_path / "other-1.0-py3-none-any.whl",
         {"other.py": b"# Comment.\nY = 2\n", "pkg/__init__.py": MODULE},
     )
+    patterns = tmp_path / "patterns.cpython-314.bin"
+    patterns.write_bytes(b"patterns")
     packages = tmp_path / "packages.zip.zst"
 
-    shrink_python.pack_wheels(packages, [wheel, other])
+    shrink_python.pack_wheels(packages, patterns, [wheel, other])
 
     minified = minify_python.minify(MODULE)
     record = (
@@ -132,6 +134,7 @@ def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
     assert read_zip_zst(packages) == [
         ("pkg-1.0.dist-info/METADATA", metadata),
         ("pkg-1.0.dist-info/RECORD", record.encode()),
+        ("djlint/__pycache__/patterns.cpython-314.bin", b"patterns"),
         ("other.py", b"\nY = 2"),
         ("pkg/__init__.py", minified),
     ]
@@ -140,11 +143,13 @@ def test_pack_wheels_minifies_and_updates_the_record(tmp_path: Path) -> None:
 def test_pack_wheels_stops_when_wheels_ship_different_files(tmp_path: Path) -> None:
     first = make_zip(tmp_path / "a-1.0-py3-none-any.whl", {"shared.py": b"X = 1\n"})
     second = make_zip(tmp_path / "b-1.0-py3-none-any.whl", {"shared.py": b"X = 2\n"})
+    patterns = tmp_path / "patterns.cpython-314.bin"
+    patterns.write_bytes(b"patterns")
     packages = tmp_path / "packages.zip.zst"
 
     with pytest.raises(
         SystemExit, match=r"b-1\.0-py3-none-any\.whl and an earlier wheel ship different shared\.py"
     ):
-        shrink_python.pack_wheels(packages, [first, second])
+        shrink_python.pack_wheels(packages, patterns, [first, second])
 
     assert not packages.exists()
