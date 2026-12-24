@@ -32,7 +32,7 @@ repos:
         args:
           - --no-error-on-unmatched-pattern
         additional_dependencies:
-          - oxfmt@0.83.0
+          - oxfmt@0.84.0
   - repo: https://github.com/charliermarsh/ruff-pre-commit
     rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # frozen: v0.17.8
     hooks:
