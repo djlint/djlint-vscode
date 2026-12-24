@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.9] - 2026-12-24
+
 - Bundle djLint 1.54.13. The text of a multi-line `{# #}` comment that starts right after a template tag, as in `{% if a %}{# note`, is no longer indented again each time the file is formatted. A template block that opens or closes on the first or last line of a comment, `<pre>` or another block left as it is now counts for the indentation of what follows, which could end up a level off before.
 
 ## [2026.12.8] - 2026-12-23
