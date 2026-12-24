@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.13. The text of a multi-line `{# #}` comment that starts right after a template tag, as in `{% if a %}{# note`, is no longer indented again each time the file is formatted. A template block that opens or closes on the first or last line of a comment, `<pre>` or another block left as it is now counts for the indentation of what follows, which could end up a level off before.
+
 ## [2026.12.8] - 2026-12-23
 
 - Bundle djLint 1.54.12. What follows a line that closes several tags or blocks, such as `</span></a>` or `{% endif %}{% endfor %}text`, that closes one tag and opens another, such as `</a>, <a href="/">`, or that has a whole tag after a closed block, such as `{% endif %}<em>text</em>`, is no longer indented too deep. Before, the rest of the enclosing block, or of the file, was misaligned.
