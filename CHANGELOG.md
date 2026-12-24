@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.14:
+  - A comment, `<pre>`, `<script>` or another block the formatter leaves as it is ends only at its own end. Before, a `-->` in a `<pre>` or a `</script>` in a comment ended it early and the text after it was indented again, and a whole block after the end on the same line, as in `two #}{# c #}`, left the rest of the file unformatted.
+  - The contents of every Handlebars block are indented, whatever its helper is named: `{{#tr}}`, `{{#> layout}}` and `{{^items}}`, also with `~`. `{{else if x}}` lines up with its `{{#if}}`. List a helper in `djlint.ignoreBlocks` to leave its contents at the level of the block.
+  - The text of a multi-line `{{/* */}}`, `{{!-- --}}` or `{{! }}` comment stays as it is, and `{%- comment -%}`, `{%- filter -%}` and `{%- blocktrans -%}` are left alone like the same blocks without `-`.
+  - The end tag of a block djLint does not know, such as `{% endelement %}`, a template block opened after other text on its line and an `{% else %}` closed on its own line no longer put what follows at the wrong level. More templates stay the same when they are formatted again.
+  - `T038`, `H025` and `H044` report fewer tags that are fine: they pair Handlebars tags with `~`, skip tags in strings and tell the branches of more blocks apart.
+  - Files with many trimmed translations, `{% if %}` or `{% for %}` blocks, or tags without an end tag are formatted and linted faster.
+- The bundled djLint starts faster: the first file after VS Code starts is formatted about half a second sooner. The download is 21 KB larger.
+
 ## [2026.12.9] - 2026-12-24
 
 - Bundle djLint 1.54.13. The text of a multi-line `{# #}` comment that starts right after a template tag, as in `{% if a %}{# note`, is no longer indented again each time the file is formatted. A template block that opens or closes on the first or last line of a comment, `<pre>` or another block left as it is now counts for the indentation of what follows, which could end up a level off before.
