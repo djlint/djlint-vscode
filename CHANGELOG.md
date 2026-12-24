@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.10] - 2026-12-24
+
 - Bundle djLint 1.54.14:
   - A comment, `<pre>`, `<script>` or another block the formatter leaves as it is ends only at its own end. Before, a `-->` in a `<pre>` or a `</script>` in a comment ended it early and the text after it was indented again, and a whole block after the end on the same line, as in `two #}{# c #}`, left the rest of the file unformatted.
   - The contents of every Handlebars block are indented, whatever its helper is named: `{{#tr}}`, `{{#> layout}}` and `{{^items}}`, also with `~`. `{{else if x}}` lines up with its `{{#if}}`. List a helper in `djlint.ignoreBlocks` to leave its contents at the level of the block.
