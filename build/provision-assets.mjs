@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
 
 import { download } from "./download.mjs";
 import { pyodideLicenses } from "./pyodide-licenses.mjs";
@@ -211,18 +212,22 @@ function describePins(pairs) {
 }
 
 /**
+ * djLint is read from its wheel: for a release minutes old, PyPI's index can
+ * still leave it out.
+ *
  * @param {Closure} closure
  * @param {Pins} shipped
  * @param {string} djlintVersion
+ * @param {string} djlintWheel
  * @param {string} python
  */
-function assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, python) {
+function assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, djlintWheel, python) {
   const skewed = [...shipped].filter(([name, version]) => closure.get(name)?.version !== version);
   if (skewed.length === 0) {
     return;
   }
   const pins = [
-    `djlint==${djlintVersion}`,
+    `djlint @ ${pathToFileURL(`${WHEELS}/${djlintWheel}`).href}`,
     ...[...shipped].map(([name, version]) => `${name}==${version}`),
   ].join("\n");
   try {
@@ -312,11 +317,14 @@ const shipped = new Map(
     .filter((name) => Object.hasOwn(lock.packages, name))
     .map((name) => [name, lockedPackage(lock, name).version]),
 );
-assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, python);
 try {
-  const wheels = await fetchDependencies(lock, closure, shipped, dependencyNames);
-  wheels.push(await downloadPureWheelFromPypi("djlint", djlintPin));
+  const djlintWheel = await downloadPureWheelFromPypi("djlint", djlintPin);
   console.log(`+ djlint ${djlintVersion} (from PyPI)`);
+  assertPyodideVersionsSatisfyDjlint(closure, shipped, djlintVersion, djlintWheel, python);
+  const wheels = [
+    ...(await fetchDependencies(lock, closure, shipped, dependencyNames)),
+    djlintWheel,
+  ];
   writePythonLicenses(wheels, python);
   runUv(
     [
