@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.15:
+  - The backslashes of a string in a `{% set %}` or a function call are kept. Before, `{% set phone = "\d{3}-\d{4}" %}` became `"d{3}-d{4}"`, so the page got a different regex, and a call with several arguments, such as `{{ field("\d+", "x") }}`, had them doubled, which changes the string in Nunjucks and Twig.
+  - U+2028, U+0085 and other rare line separators in an attribute value, such as text pasted from a word processor into `title`, are kept instead of each becoming a space, and so is a no-break space at the end of a line of a value.
+  - With `djlint.formatJs` or `djlint.formatCss`, a form feed or another rare line separator in a string no longer becomes a line break, which broke the script. A script with U+2028 or U+2029 is left as written.
+  - With `djlint.formatAttributeJsJson`, text such as `é` or `привет` in a JSON attribute value is no longer rewritten as `\u` escapes.
+  - A tag without attributes no longer gets a space before its `>` when `djlint.maxAttributeLength` is `0`.
+
 ## [2026.12.10] - 2026-12-24
 
 - Bundle djLint 1.54.14:
