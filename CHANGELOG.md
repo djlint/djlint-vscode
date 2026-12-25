@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.11] - 2026-12-25
+
 - Bundle djLint 1.54.15:
   - The backslashes of a string in a `{% set %}` or a function call are kept. Before, `{% set phone = "\d{3}-\d{4}" %}` became `"d{3}-d{4}"`, so the page got a different regex, and a call with several arguments, such as `{{ field("\d+", "x") }}`, had them doubled, which changes the string in Nunjucks and Twig.
   - U+2028, U+0085 and other rare line separators in an attribute value, such as text pasted from a word processor into `title`, are kept instead of each becoming a space, and so is a no-break space at the end of a line of a value.
