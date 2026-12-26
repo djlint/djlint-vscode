@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.13] - 2026-12-26
+
 - Bundle djLint 1.54.17:
   - The formatter keeps every character reference that stands for syntax, a space, a line break or an invisible character, also with leading zeros, such as `&#034;`, `&#32;`, `&#10;` or `&#x202E;`. Before, `title="say &#034;hi&#034;"` became `title="say "hi""`, which ends the value early, and `<a title=a&#32;b>` became `<a title="a" b>`. `H023` no longer reports these either.
   - A reference djLint does not know is left as written when its name starts with a known one: `href="?a=1&copyright;"` no longer becomes `href="?a=1©right;"`. A reference to a control character such as `&#1;` is no longer deleted.
