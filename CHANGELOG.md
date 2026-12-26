@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.12] - 2026-12-26
+
 - Bundle djLint 1.54.16. A mistake in `.djlint_rules.yaml`, such as an entry without `rule:`, a pattern that is no regular expression or an unknown flag, is now reported as a configuration error that names the rule, instead of an internal error. `patterns` given as a string instead of a list is an error too: djLint used to look for each of its characters on its own.
 
 ## [2026.12.11] - 2026-12-25
