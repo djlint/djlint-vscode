@@ -10,6 +10,7 @@ import sys
 import urllib.request
 import zipfile
 from email.parser import HeaderParser
+from http.client import HTTPException
 from pathlib import Path
 from time import sleep
 
@@ -36,7 +37,7 @@ def download(url: str) -> bytes:
     for attempt in range(1, ATTEMPTS):
         try:
             return fetch(url)
-        except OSError as e:
+        except (OSError, HTTPException) as e:
             sys.stderr.write(f"retry {attempt}/{ATTEMPTS} for {url}: {e}\n")
             sleep(2**attempt)
     return fetch(url)

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import http.client
 import io
 import sys
 import urllib.error
 import urllib.request
 import zipfile
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 import pytest
 
@@ -116,6 +117,19 @@ def test_retries_a_failed_download(
     monkeypatch.setattr(wheel_licenses, "sleep", slept.append)
     assert wheel_licenses.download("https://example.com") == b"text"
     assert slept == waits
+
+
+def test_retries_a_download_cut_short(monkeypatch: pytest.MonkeyPatch) -> None:
+    class CutShort(io.BytesIO):
+        @override
+        def read(self, _size: int | None = -1) -> bytes:
+            partial = b"te"
+            raise http.client.IncompleteRead(partial, 2)
+
+    responses = [CutShort(), io.BytesIO(b"text")]
+    monkeypatch.setattr(urllib.request, "urlopen", lambda _url, **_: responses.pop(0))
+    monkeypatch.setattr(wheel_licenses, "sleep", lambda _: None)
+    assert wheel_licenses.download("https://example.com") == b"text"
 
 
 def test_gives_up_on_a_download_after_the_last_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
