@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.20:
+  - The formatter leaves the contents of a `<pre>`, a comment, a `{% filter %}` or an untrimmed `{% blocktrans %}` as written also when its opening tag spans several lines, or when its first or last line has text and a template tag. Before, a last line such as `text{% endblocktrans %}` put line breaks into the block, so the text no longer matched its translation.
+  - The formatter leaves the tags in a `{% filter %}` or an untrimmed `{% blocktrans %}` as written. Before, `<br/>` became `<br />` there, which breaks the translation too.
+  - What follows a call or a `{% set %}` written over several lines keeps its indentation when a comment or an element comes right after it, as in `) }}{# note #}`. Before, the rest of the file was indented too deep.
+  - The formatter keeps tuple arguments separate. Before, `{{ f((1, 2), 3) }}` became `{{ f(((1, 2), 3)) }}`, passing one argument instead of two. It also keeps the parentheses of a tuple in `{% set %}`: `{% set x = () %}` became `{% set x =  %}`, a syntax error.
+  - With the `jinja` profile, the formatter keeps a dict key without quotes, which is a variable there. Before, `{{ f({a: 1}) }}` became `{{ f({"a": 1}) }}`, which passes another key.
+
 ## [2026.12.15] - 2026-12-27
 
 - Bundle djLint 1.54.19:
