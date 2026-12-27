@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.16] - 2026-12-27
+
 - Bundle djLint 1.54.20:
   - The formatter leaves the contents of a `<pre>`, a comment, a `{% filter %}` or an untrimmed `{% blocktrans %}` as written also when its opening tag spans several lines, or when its first or last line has text and a template tag. Before, a last line such as `text{% endblocktrans %}` put line breaks into the block, so the text no longer matched its translation.
   - The formatter leaves the tags in a `{% filter %}` or an untrimmed `{% blocktrans %}` as written. Before, `<br/>` became `<br />` there, which breaks the translation too.
