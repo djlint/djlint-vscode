@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.18:
+  - An unquoted attribute value keeps the `/` it ends with. Before, `<a href=https://example.com/>Home</a>` became `<a href="https://example.com" />Home</a>`, which is another address, and `H025` reported its `</a>` as an orphan. Browsers read that `/` as part of the value; write `<img src=a.png />`, with a space, to close a tag.
+  - An unquoted attribute value written in a Go or Handlebars block stays unquoted. Before, `{{ if .A }}selected=selected{{ end }}` became `{{ if .A }}selected="selected{{ end }}"`, which leaves a stray `"` in the tag when the condition is false.
+  - The space before a parenthesis is kept in any string of a function call, not only in the first argument. Before, `{{ _(name, "a )") }}` became `{{ _(name, "a)") }}`.
+
 ## [2026.12.13] - 2026-12-26
 
 - Bundle djLint 1.54.17:
