@@ -10,16 +10,37 @@ import sys
 import urllib.request
 import zipfile
 from email.parser import HeaderParser
+from http.client import HTTPException
 from pathlib import Path
+from time import sleep
 
 LICENSE_FILE = re.compile(r"(?:licen[cs]e|copying|notice)(?:[-.]|$)", re.IGNORECASE)
 RULE = "=" * 80
+ATTEMPTS = 6
 
 # Upstream license files of projects whose wheels and sdists carry none.
 MISSING_LICENSES = {
     "cssbeautifier": "https://raw.githubusercontent.com/beautifier/js-beautify/v{version}/LICENSE",
     "jsbeautifier": "https://raw.githubusercontent.com/beautifier/js-beautify/v{version}/LICENSE",
 }
+
+
+def fetch(url: str) -> bytes:
+    # The URLs above are all https.
+    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310
+        body: bytes = response.read()
+    return body
+
+
+def download(url: str) -> bytes:
+    """Fetch a URL with the same retries as build/download.mjs."""
+    for attempt in range(1, ATTEMPTS):
+        try:
+            return fetch(url)
+        except (OSError, HTTPException) as e:
+            sys.stderr.write(f"retry {attempt}/{ATTEMPTS} for {url}: {e}\n")
+            sleep(2**attempt)
+    return fetch(url)
 
 
 def fetch_missing_license(name: str, version: str) -> str:
@@ -30,10 +51,7 @@ def fetch_missing_license(name: str, version: str) -> str:
             " add its upstream one to MISSING_LICENSES"
         )
         raise SystemExit(msg)
-    # The URLs above are all https.
-    with urllib.request.urlopen(url.format(version=version), timeout=60) as response:  # noqa: S310
-        body: bytes = response.read()
-    return body.decode()
+    return download(url.format(version=version)).decode()
 
 
 def section(wheel: Path) -> str:

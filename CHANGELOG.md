@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.19:
+  - The formatter no longer adds quotes that end the attribute around them. With most profiles, `<a title="{{ f('a') }}">` became `<a title="{{ f("a") }}">`, which breaks the page in Vue and Angular, where the value then ends at `f(`.
+  - The formatter keeps strings that hold a delimiter, such as `{{`, `}}` or `{%`, in any template tag. Before, `{{ f("}}") }}` became `{{ f(" }}") }}`, so the page showed another text.
+  - The formatter keeps the quotes of a call with several arguments and of a list or a tuple in `{% set %}`. Before, `{{ f("a", "b") }}` became `{{ f('a', 'b') }}`.
+  - `{{ f({"a": {"b": c}}, d) }}` no longer gets a space inside its closing braces.
+  - A long call or `{% set %}` inside an element, such as `<p>{{ f([{"a": "…"}]) }}</p>`, is laid out at once. Before, formatting the file a second time changed it again.
+  - The linter no longer reads the strings of template tags as markup. Before, `<img title="{% trans "Next >" %}" alt="">` was reported by `H013` and `<a title="{{ f("a = b") }}">` by `H012`.
+
 ## [2026.12.14] - 2026-12-27
 
 - Bundle djLint 1.54.18:
