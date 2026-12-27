@@ -1,4 +1,5 @@
-const ATTEMPTS = 4;
+// With the waits doubling from 2 s, a download outlasts a minute of errors.
+const ATTEMPTS = 6;
 const TIMEOUT_MS = 60_000;
 
 /**
@@ -19,7 +20,7 @@ export async function download(url) {
       }
       console.warn(`retry ${attempt}/${ATTEMPTS} for ${url}: ${String(e)}`);
       await new Promise((resolve) => {
-        setTimeout(resolve, 1000 * attempt);
+        setTimeout(resolve, 1000 * 2 ** attempt);
       });
     }
   }

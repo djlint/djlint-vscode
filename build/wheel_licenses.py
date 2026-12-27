@@ -15,7 +15,7 @@ from time import sleep
 
 LICENSE_FILE = re.compile(r"(?:licen[cs]e|copying|notice)(?:[-.]|$)", re.IGNORECASE)
 RULE = "=" * 80
-ATTEMPTS = 4
+ATTEMPTS = 6
 
 # Upstream license files of projects whose wheels and sdists carry none.
 MISSING_LICENSES = {
@@ -38,7 +38,7 @@ def download(url: str) -> bytes:
             return fetch(url)
         except OSError as e:
             sys.stderr.write(f"retry {attempt}/{ATTEMPTS} for {url}: {e}\n")
-            sleep(attempt)
+            sleep(2**attempt)
     return fetch(url)
 
 

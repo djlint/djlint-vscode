@@ -95,7 +95,7 @@ def test_fetches_a_missing_license_upstream(
     assert urls == ["https://raw.githubusercontent.com/beautifier/js-beautify/v2.0.3/LICENSE"]
 
 
-@pytest.mark.parametrize(("failures", "waits"), [(1, [1]), (3, [1, 2, 3])])
+@pytest.mark.parametrize(("failures", "waits"), [(1, [2]), (5, [2, 4, 8, 16, 32])])
 def test_retries_a_failed_download(
     monkeypatch: pytest.MonkeyPatch, failures: int, waits: list[int]
 ) -> None:
