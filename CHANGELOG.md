@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.15] - 2026-12-27
+
 - Bundle djLint 1.54.19:
   - The formatter no longer adds quotes that end the attribute around them. With most profiles, `<a title="{{ f('a') }}">` became `<a title="{{ f("a") }}">`, which breaks the page in Vue and Angular, where the value then ends at `f(`.
   - The formatter keeps strings that hold a delimiter, such as `{{`, `}}` or `{%`, in any template tag. Before, `{{ f("}}") }}` became `{{ f(" }}") }}`, so the page showed another text.
