@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.14] - 2026-12-27
+
 - Bundle djLint 1.54.18:
   - An unquoted attribute value keeps the `/` it ends with. Before, `<a href=https://example.com/>Home</a>` became `<a href="https://example.com" />Home</a>`, which is another address, and `H025` reported its `</a>` as an orphan. Browsers read that `/` as part of the value; write `<img src=a.png />`, with a space, to close a tag.
   - An unquoted attribute value written in a Go or Handlebars block stays unquoted. Before, `{{ if .A }}selected=selected{{ end }}` became `{{ if .A }}selected="selected{{ end }}"`, which leaves a stray `"` in the tag when the condition is false.
