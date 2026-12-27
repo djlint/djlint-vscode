@@ -18,7 +18,7 @@ repos:
           - --fix=lf
       - id: trailing-whitespace
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: 560fc294424d54ce9a1e6498e5abe83ba5755ab5 # frozen: v1.12.4
+    rev: 05527fe28dede5f88a3d4c9e414993f33bdb1e60 # frozen: v1.12.5
     hooks:
       - id: tombi-format
         exclude: ^uv.lock$
