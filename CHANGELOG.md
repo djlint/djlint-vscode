@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.17] - 2026-12-28
+
 - Bundle djLint 1.54.21:
   - The formatter keeps the space between two runs of a loop. Before, `{% for t in tags %}{{ t }} {% endfor %}` lost it, so the page showed `redgreen` instead of `red green`. It also keeps the spaces at the edges of a `{% block %}`, as in `{% block title %} | About{% endblock %}`, and after a tag that strips the whitespace before it, as in `{%- if title %} ({{ title }}){% endif %}` below `{{ name }}`.
   - In Liquid, the code in a `{% highlight %}` block stays as written, and the linter skips it. Before, the formatter removed the indentation of the code, which broke Python samples. A `{% capture %}` that holds only whitespace stays as written too.
