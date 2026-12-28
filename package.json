@@ -485,26 +485,45 @@
             "scope": "resource",
             "order": 1
           },
+          "djlint.formMethodCase": {
+            "type": "string",
+            "enum": [
+              "",
+              "lowercase",
+              "uppercase",
+              "preserve"
+            ],
+            "enumDescriptions": [
+              "%config.formMethodCase.unset%",
+              "%config.formMethodCase.lowercase%",
+              "%config.formMethodCase.uppercase%",
+              "%config.formMethodCase.preserve%"
+            ],
+            "default": "",
+            "markdownDescription": "%config.formMethodCase%",
+            "scope": "resource",
+            "order": 2
+          },
           "djlint.sortAttributes": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.sortAttributes%",
             "scope": "resource",
-            "order": 2
+            "order": 3
           },
           "djlint.sortLoadTags": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.sortLoadTags%",
             "scope": "resource",
-            "order": 3
+            "order": 4
           },
           "djlint.nameEndblocks": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.nameEndblocks%",
             "scope": "resource",
-            "order": 4
+            "order": 5
           },
           "djlint.quoteStyle": {
             "type": "string",
@@ -521,42 +540,42 @@
             "default": "",
             "markdownDescription": "%config.quoteStyle%",
             "scope": "resource",
-            "order": 5
+            "order": 6
           },
           "djlint.noEntityFormatting": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.noEntityFormatting%",
             "scope": "resource",
-            "order": 6
+            "order": 7
           },
           "djlint.noFunctionFormatting": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.noFunctionFormatting%",
             "scope": "resource",
-            "order": 7
+            "order": 8
           },
           "djlint.noSetFormatting": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.noSetFormatting%",
             "scope": "resource",
-            "order": 8
+            "order": 9
           },
           "djlint.preserveClassNewlines": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.preserveClassNewlines%",
             "scope": "resource",
-            "order": 9
+            "order": 10
           },
           "djlint.formatAttributeTemplateTags": {
             "type": "boolean",
             "default": false,
             "markdownDescription": "%config.formatAttributeTemplateTags%",
             "scope": "resource",
-            "order": 10
+            "order": 11
           }
         }
       },

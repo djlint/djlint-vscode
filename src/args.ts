@@ -178,6 +178,7 @@ const commonArgs = [
   // These change what the linter reports, not only how the formatter writes.
   new BoolArg("closeVoidTags", "--close-void-tags", "1.26"),
   new BoolArg("ignoreCase", "--ignore-case", "1.23"),
+  new StringArg("formMethodCase", "--form-method-case", "1.55"),
   new BoolArg("preserveBlankLines", "--preserve-blank-lines", "1.3"),
   new NumberOrNullArg("maxBlankLines", "--max-blank-lines", "1.31"),
   new StringArrayArg("customBlocks", "--custom-blocks", "1.25"),
