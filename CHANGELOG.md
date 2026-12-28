@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.19] - 2026-12-29
+
 - Add the `djlint.formMethodCase` setting for the `--form-method-case` option added in djLint v1.55. It writes the `method` of a form in lowercase, the default, or in uppercase, or leaves it as written. `H029` follows it.
 - Bundle djLint 1.55.0:
   - The formatter keeps the space between a `{` and the end tag of a short template block. Before, `{% if open %}{ {% endif %}` became `{% if open %}{{% endif %}`, a syntax error in Jinja.
