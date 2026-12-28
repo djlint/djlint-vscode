@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.54.22:
+  - `djlint.blankLineAfterTag` leaves a tag with text after it on the same line as written. Before, `Hi {% if a %}x{% endif %}, bye` with `endif` in the setting was split before the comma, which put a space there on the page, and formatting the file again changed it once more.
+  - A short element with text and an empty template block is put on one line at once. Before, `<p>{% if a %}` and `{% endif %}</p>text` on two lines needed formatting a second time.
+
 ## [2026.12.17] - 2026-12-28
 
 - Bundle djLint 1.54.21:
