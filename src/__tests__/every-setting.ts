@@ -42,6 +42,7 @@ export function everySetting(args: readonly CliArg[]): Record<string, unknown> {
   return {
     ...values,
     formatAttributeJsJsonPattern: "^x-(?:data|init)$",
+    formMethodCase: "uppercase",
     profile: "django",
     quoteStyle: "double",
   };

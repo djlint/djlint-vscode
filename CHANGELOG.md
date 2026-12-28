@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Add the `djlint.formMethodCase` setting for the `--form-method-case` option added in djLint v1.55. It writes the `method` of a form in lowercase, the default, or in uppercase, or leaves it as written. `H029` follows it.
+- Bundle djLint 1.55.0:
+  - The formatter keeps the space between a `{` and the end tag of a short template block. Before, `{% if open %}{ {% endif %}` became `{% if open %}{{% endif %}`, a syntax error in Jinja.
+  - The formatter no longer adds a blank line to a script or a style each time a file is formatted. It did so when text and a template tag come before the opening tag and code follows it on the same line, as in `{% block js %}{{ block.super }}<script>f();`.
+  - With `djlint.formatJs` or `djlint.formatCss`, a script or a style on one line in a template block, such as `{% block js %}<script>let a=1;</script>{% endblock %}`, is laid out at once. Before, formatting the file a second time changed it again.
+  - The formatter leaves a tag written in an attribute value alone, as in `<p title='<form method="POST">'>`, and formats what is in a custom element such as `<style-card>` as markup.
+  - `H029` also finds a method without quotes, as in `<form method=POST>`, and no longer reports `<form-x method="POST">` or `<form @method="POST">`.
+
 ## [2026.12.18] - 2026-12-28
 
 - Bundle djLint 1.54.22:
