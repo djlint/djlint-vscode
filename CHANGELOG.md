@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.20] - 2026-12-29
+
 - Bundle djLint 1.55.1:
   - `H047` no longer reports elements that cannot take focus, such as `<button disabled tabindex="0" aria-hidden="true">` or anything with `inert` or `hidden` (other than `hidden="until-found"`), and leaves alone an `input` whose type a template tag writes.
   - `H047` now reports `tabindex="-0"`, and a link, `iframe` or `summary` with `disabled`, which still takes focus.
