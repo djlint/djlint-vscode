@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.1:
+  - `H047` no longer reports elements that cannot take focus, such as `<button disabled tabindex="0" aria-hidden="true">` or anything with `inert` or `hidden` (other than `hidden="until-found"`), and leaves alone an `input` whose type a template tag writes.
+  - `H047` now reports `tabindex="-0"`, and a link, `iframe` or `summary` with `disabled`, which still takes focus.
+
 ## [2026.12.19] - 2026-12-29
 
 - Add the `djlint.formMethodCase` setting for the `--form-method-case` option added in djLint v1.55. It writes the `method` of a form in lowercase, the default, or in uppercase, or leaves it as written. `H029` follows it.
