@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.21] - 2026-12-29
+
 - Bundle djLint 1.55.2:
   - Tags written in a `<title>` are text, so they stay as written and no rule reports them. Before, `<title>How to use <div></title>` got `H025` and the rest of the page was indented a level deeper. Template tags in a title are still formatted and checked.
   - A `<script>`, `<style>`, `<pre>` or `<textarea>` in an attribute value no longer hides the markup after it. Before, everything from `placeholder="Paste your <script>"` to the next `</script>` was neither formatted nor checked.
