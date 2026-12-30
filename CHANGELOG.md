@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.5:
+  - A tag with braces in an unquoted value, as in `<div data-options={}>` or `<p title={name}>`, is read as a tag. Before, `H025` reported its closing tag as an orphan and the formatter left its attributes as written.
+  - `H046` reports a positive `tabindex` written with leading zeros, as in `<input tabindex="01">`. It no longer reports the text in `<a href=/search?tabindex=1>` or a second `tabindex` on the same tag.
+  - `H048` leaves alone an aria attribute whose name a template tag writes a part of, as in `<div aria-{{ state }}="true">`, and finds a misspelled one inside a condition.
+
 ## [2026.12.23] - 2026-12-30
 
 - Bundle djLint 1.55.4:
