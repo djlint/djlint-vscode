@@ -6,7 +6,9 @@ The VS Code extension for [djLint](https://github.com/djlint/djLint). It runs a 
 
 ```sh
 npm ci
-npm test                     # skips the tests with a real djLint unless it's on PATH: uv tool install djlint
+# Skips the tests with a real djLint unless it's on PATH (uv tool install djlint),
+# and those with the bundled one until npm run assets && npm run esbuild-worker have run
+npm test
 npx vitest run src/__tests__/linter.test.ts
 npx oxlint                   # lints and checks types
 uvx prek run --all-files     # the other linters and formatters
