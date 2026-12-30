@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.23] - 2026-12-30
+
 - Bundle djLint 1.55.4:
   - `H054` leaves more alone where a template decides, such as an input whose type a Mako expression writes, as in `<input type="${kind}">`, or is hidden in one branch of a condition.
   - `H054` finds an `href` written right after the end of a condition, as in `<a {% if a %}class=b{% endif %}href="/x">`.
