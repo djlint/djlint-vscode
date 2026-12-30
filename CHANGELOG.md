@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.3:
+  - A tag inside `{% verbatim %}` or `{% raw %}` that is not part of a whole block there no longer changes the indentation of what follows. Before, the `{% if x %}` of `{% raw %}{% if x %}{% endraw %}` opened a block that nothing closed, so every line after it was indented one level too far.
+  - Joining a call or a `{% set %}` written across lines no longer needs a second formatting to indent what is around it.
+  - The formatter keeps a reference to the at sign, `&#64;`, `&#x40;` or `&commat;`, and `H023` allows it. Angular would read `@if` in text as the start of a block.
+  - `H023` reports a reference with the wrong case, such as `&NBSP;`, which a browser shows as it is written.
+  - `H045` also reports an iframe whose `title`, `aria-label` and `aria-labelledby` are empty or only whitespace.
+
 ## [2026.12.21] - 2026-12-29
 
 - Bundle djLint 1.55.2:
