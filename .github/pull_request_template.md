@@ -7,6 +7,9 @@ CI runs the linters and tests. To catch failures before you push, run:
 uvx prek run --all-files
 npx oxlint
 npm test
+
+CodeRabbit reviews the pull request a few minutes after you open it. Fix or
+answer each of its findings: AGENTS.md says how.
 -->
 
 ## Summary

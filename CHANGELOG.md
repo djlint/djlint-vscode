@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.6:
+  - `djlint.formatAttributeJsJson` no longer breaks code with character references such as `&quot;` or `&amp;`. Before, `onclick="alert(&quot;Saved changes&quot;)"` became `onclick="alert( & quot; Saved changes & quot;)"`, which is not valid JavaScript. A value where a reference stands for whitespace, such as `&#10;`, is left as written.
+  - `djlint.formatAttributeJsJson` keeps template tags whole. Before, `{{ b }}` in an attribute was split over several lines and `{% if a %}` became `{ % if a % }`, so the template no longer worked.
+  - `djlint.formatAttributeJsJson` keeps the line breaks in the code. Before, it joined the lines, so a `//` comment swallowed the code after it.
+  - `djlint.formatAttributeJsJson` no longer rewrites JSON values: `1e3` stays as it is instead of becoming `1000.0`, and of a key written twice both stay.
+  - `djlint.formatJs` leaves a script as written where a template tag ends a number. Before, `f(1{{ zeros }})` became `f(1__ DJLINT_TEMPLATE_TAG_0__)`.
+  - `djlint.formatJs` and `djlint.formatAttributeJsJson` keep a `{{{ x }}}` whole.
+  - `djlint.formatJs` keeps the comment marks around a template tag, as in `f('/*{{ note }}*/')`.
 - Bundle djLint 1.55.5:
   - A tag with braces in an unquoted value, as in `<div data-options={}>` or `<p title={name}>`, is read as a tag. Before, `H025` reported its closing tag as an orphan and the formatter left its attributes as written.
   - `H046` reports a positive `tabindex` written with leading zeros, as in `<input tabindex="01">`. It no longer reports the text in `<a href=/search?tabindex=1>` or a second `tabindex` on the same tag.
