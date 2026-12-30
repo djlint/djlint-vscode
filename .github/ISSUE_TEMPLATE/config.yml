@@ -8,6 +8,11 @@ contact_links:
   - name: 📖 Documentation
     url: https://github.com/djlint/djlint-vscode#readme
     about: Installation, usage, which djLint runs and known issues.
+  - name: 💬 Discord Server
+    url: https://discord.gg/taghAqebzU
+    about: >-
+      Just for chatting. If something doesn't work or you need help, open an
+      issue here instead.
   - name: 🔒 Report a security vulnerability
     url: >-
       https://github.com/djlint/djlint-vscode/security/advisories/new
