@@ -11,7 +11,7 @@ contact_links:
   - name: 💬 Discord Server
     url: https://discord.gg/taghAqebzU
     about: >-
-      Chat with the community, ask questions and learn about best practices.
+      Just for chatting. If something doesn't work, open an issue here instead.
   - name: 🔒 Report a security vulnerability
     url: >-
       https://github.com/djlint/djlint-vscode/security/advisories/new
