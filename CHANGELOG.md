@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.22] - 2026-12-30
+
 - Bundle djLint 1.55.3:
   - A tag inside `{% verbatim %}` or `{% raw %}` that is not part of a whole block there no longer changes the indentation of what follows. Before, the `{% if x %}` of `{% raw %}{% if x %}{% endraw %}` opened a block that nothing closed, so every line after it was indented one level too far.
   - Joining a call or a `{% set %}` written across lines no longer needs a second formatting to indent what is around it.
