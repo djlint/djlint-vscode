@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.24] - 2026-12-31
+
 - Bundle djLint 1.55.6, which includes the changes of 1.55.5:
   - `djlint.formatAttributeJsJson` no longer breaks code with character references such as `&quot;` or `&amp;`. Before, `onclick="alert(&quot;Saved changes&quot;)"` became `onclick="alert( & quot; Saved changes & quot;)"`, which is not valid JavaScript. A value where a reference stands for whitespace, such as `&#10;`, is left as written.
   - `djlint.formatAttributeJsJson` keeps template tags whole. Before, `{{ b }}` in an attribute was split over several lines and `{% if a %}` became `{ % if a % }`, so the template no longer worked.
