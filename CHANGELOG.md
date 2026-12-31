@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.26] - 2026-12-31
+
 - Bundle djLint 1.55.8:
   - `H047` stays quiet when a template tag decides whether the element takes focus. Before, `<button aria-hidden="true" {% if hidden %}tabindex="-1"{% endif %}>` was reported, and so was a button with `{{ attrs }}` or with a `tabindex` that a template tag writes.
   - `djlint.customBlocks` and `djlint.ignoreBlocks` take a name with a `#`, for blocks written as `{% #card %}...{% /card %}`. Before, djLint crashed on such a name.
