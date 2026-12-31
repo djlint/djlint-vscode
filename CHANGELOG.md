@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2026.12.25] - 2026-12-31
+
 - Bundle djLint 1.55.7:
   - The formatter leaves the text of a Jinja or Twig `{% trans %}` block as written, unless the tag says `trimmed` or `trans` is in `djlint.customBlocks`. Translations are looked up by that text. Before, `{% trans %}a<br/>b &copy;{% endtrans %}` became `{% trans %}a<br />b ©{% endtrans %}`, so the page showed it untranslated.
   - `djlint.formatJs` and `djlint.formatCss` leave a script or a style in the text of a `{% blocktrans %}` as written, for the same reason.
