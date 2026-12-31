@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.7:
+  - The formatter leaves the text of a Jinja or Twig `{% trans %}` block as written, unless the tag says `trimmed` or `trans` is in `djlint.customBlocks`. Translations are looked up by that text. Before, `{% trans %}a<br/>b &copy;{% endtrans %}` became `{% trans %}a<br />b ©{% endtrans %}`, so the page showed it untranslated.
+  - `djlint.formatJs` and `djlint.formatCss` leave a script or a style in the text of a `{% blocktrans %}` as written, for the same reason.
+  - `djlint.formatJs` and `djlint.formatCss` no longer read a `<script>` or `<style>` written in a template comment, such as `{# keep this <script> last #}`, as the start of a block. Before, everything from it to the next closing tag was formatted as JavaScript or CSS, which broke the comment and the markup after it.
+  - A Go comment on the line after its `{{-` is put on the same line: `{{-` followed by `/* note */ -}}` becomes `{{- /* note */ -}}`. Before, the comment was indented, by a level more on each run, and Go could no longer parse the template.
+  - An attribute value written over several lines, such as a long `title`, keeps the spaces at the ends of its lines.
+  - A closing tag in the text of a `{% blocktrans %}` is no longer joined to the text before it when its element was opened outside the block. Before, the line break between them was lost, so the translation was not found.
+  - The last line of a `djlint:off` block keeps its indentation if something stands before the `djlint:on`, as in `  y</pre><!-- djlint:on -->`.
+
 ## [2026.12.24] - 2026-12-31
 
 - Bundle djLint 1.55.6, which includes the changes of 1.55.5:
