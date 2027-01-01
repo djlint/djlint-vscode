@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2027.1.1] - 2027-01-01
+
 - Bundle djLint 1.55.10:
   - Attributes on lines of their own line up in the first run when a function call, a `{% set %}` or an `{% endblock %}` in front of the tag changes its width. Before, in `{{ url( x ) }} <a class="..." href="...">` with long attributes, the `href` was two columns off after the first run and moved on the next one.
   - `djlint.formatJs` and `djlint.formatCss` leave a `<script>` or `<style>` as written when they can't read a CDATA section or an HTML comment in it. Before, `<script><![CDATA[ var a = 1; ]]></script>` became `< ![CDATA[var a = 1;]] >` and changed again on the next run, and `<style><!-- .a { color: red } --></style>` became `< !-- .a {`, so the browser dropped the rule.
