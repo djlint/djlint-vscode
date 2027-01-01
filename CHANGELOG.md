@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2027.1.0] - 2027-01-01
+
 - Bundle djLint 1.55.9:
   - The formatter keeps the content of a CDATA section as written, template tags included. Before, `<div><![CDATA[  <p>  ]]></div>` lost its spaces, was split over several lines and changed again on the next run.
   - The escapes in the strings of `{% set %}` tags and function calls stay as written. Before, `{{ f("\u00e9") }}` became `{{ f("é") }}`, and djLint crashed on `{{ f("\ud83d\ude00") }}`.
