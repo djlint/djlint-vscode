@@ -59,4 +59,4 @@ repos:
     rev: a8821fe59d8acea05adef9c37bbe982230518200 # frozen: v1.34.0
     hooks:
       - id: zizmor
-        args: [--no-progress, --persona=pedantic]
+        args: [--no-progress, --persona=auditor]
