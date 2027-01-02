@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2027.1.2] - 2027-01-02
+
 - Bundle djLint 1.55.11:
   - Attributes on lines of their own line up in the first run when an element in front of the tag is put on one line. Before, in `<span {% if a %}id="x"{% endif %}>`, `x` and `</span><a class="..." href="...">` on three lines, with long attributes on the link, the `href` was under the wrong column after the first run and moved on the next one.
   - Spaces and tabs after the closing `---` of front matter are removed in the first run. Before, the space in `--- ` stayed until the second run when `<div></div>` was on the next line, and always with `djlint.preserveBlankLines` or `djlint.noLineAfterYaml`.
