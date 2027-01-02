@@ -23,7 +23,7 @@ const { servers, spawn } = vi.hoisted(() => ({
     isClosed: boolean;
     isStopped: boolean;
     isStopping: boolean;
-    lint: Mock<() => Promise<never[]>>;
+    lint: Mock<(...args: unknown[]) => Promise<never[]>>;
   }[],
   spawn: vi.fn<() => Promise<{ exitCode?: number; stdout: string }>>(),
 }));
@@ -55,7 +55,7 @@ vi.mock("../subprocess/server.js", async (importOriginal) => ({
       this.isStopped = true;
     }
 
-    lint = vi.fn<() => Promise<never[]>>().mockResolvedValue([]);
+    lint = vi.fn<(...args: unknown[]) => Promise<never[]>>().mockResolvedValue([]);
   },
 }));
 
@@ -97,6 +97,21 @@ describe("a language server", () => {
     await engine.lint(document, config, liveToken());
 
     expect(servers).toHaveLength(1);
+  });
+
+  it.each([
+    ["1.55.11", { ignore: "H006" }],
+    ["1.56.0", { ignore: "H006", profile: "chameleon" }],
+  ])("gets only the settings djLint %s knows", async (version, settings) => {
+    spawn.mockResolvedValue({ exitCode: 0, stdout: `djlint, version ${version}` });
+    const { engine } = makeEngine();
+    await engine.lint(
+      document,
+      makeConfig({ executablePath: "/bin/djlint", ignore: ["H006"], profile: "chameleon" }),
+      liveToken(),
+    );
+
+    expect(servers[0]?.lint.mock.calls[0]?.[1]).toStrictEqual(settings);
   });
 
   it("doesn't start once the engine has stopped", async () => {

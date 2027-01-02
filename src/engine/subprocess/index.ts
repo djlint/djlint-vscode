@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 import { whichCommand } from "which-command";
 
 import { buildOptions, formattingArgs, lintingArgs } from "../../args.js";
-import type { ArgContext } from "../../args.js";
+import type { ArgContext, CliArg } from "../../args.js";
 import { configSection, getConfiguredPath } from "../../config.js";
 import { showFailure, showWarning } from "../../notify.js";
 import {
@@ -270,9 +270,10 @@ export class SubprocessEngine implements DjlintEngine {
     if (this.#brokenServers.has(key)) {
       return void 0;
     }
+    const versionedContext = { ...context, djlintVersion: command.version };
     const { options, pathOptions } = buildOptions(
-      { ...context, djlintVersion: command.version },
-      mode,
+      versionedContext,
+      this.#supportedArgs(mode, versionedContext),
     );
     let server = this.#servers.get(key);
     try {
@@ -376,6 +377,19 @@ export class SubprocessEngine implements DjlintEngine {
     return {};
   }
 
+  #supportedArgs(
+    mode: DjlintMode,
+    context: ArgContext & { djlintVersion: string | null },
+  ): readonly CliArg[] {
+    return selectSupportedArgs(
+      mode === "format" ? formattingArgs : lintingArgs,
+      context.djlintVersion,
+      context,
+      this.#warnedSkippedArgs,
+      this.#outputChannel,
+    );
+  }
+
   async #exec(
     command: RunnerCommand,
     mode: DjlintMode,
@@ -383,17 +397,10 @@ export class SubprocessEngine implements DjlintEngine {
     cancelSignal: AbortSignal,
   ): Promise<string> {
     const versionedContext = { ...context, djlintVersion: command.version };
-    const supportedArgs = selectSupportedArgs(
-      mode === "format" ? formattingArgs : lintingArgs,
-      command.version,
-      versionedContext,
-      this.#warnedSkippedArgs,
-      this.#outputChannel,
-    );
     const childArgs = [
       ...command.prefixArgs,
       "-",
-      ...supportedArgs.flatMap((arg) => arg.build(versionedContext)),
+      ...this.#supportedArgs(mode, versionedContext).flatMap((arg) => arg.build(versionedContext)),
     ];
     const childOptions: ChildOptions = {
       ...(await this.#getCwd(context.document)),

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import * as vscode from "vscode";
 
-import { buildOptions } from "../../args.js";
+import { buildOptions, formattingArgs, lintingArgs } from "../../args.js";
 import type { ArgContext } from "../../args.js";
 import { lastLine, showFailure, showWarning } from "../../notify.js";
 import { deriveStdinFilename } from "../../paths.js";
@@ -282,7 +282,10 @@ export class PyodideEngine implements DjlintEngine {
     this.#seq += 1;
     const id = this.#seq;
     const { document } = context;
-    const { options, pathOptions } = buildOptions(context, mode);
+    const { options, pathOptions } = buildOptions(
+      context,
+      mode === "format" ? formattingArgs : lintingArgs,
+    );
     const request: RunRequest = {
       ...(this.#locateOnHost(document, pathOptions) ??
         (await this.#readProject(document, pathOptions)) ?? {

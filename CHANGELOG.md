@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- Add the `chameleon` profile to `djlint.profile`, for Chameleon templates and the page templates of Zope and Plone. Open `.pt` files as HTML with `"files.associations": { "*.pt": "html" }` to have them linted and formatted.
+- Add the `chameleon` profile to `djlint.profile`, for Chameleon templates and the page templates of Zope and Plone. To have `.pt` files linted and formatted, set the profile and open them as HTML with `"files.associations": { "*.pt": "html" }`.
+- With the `mako` profile and djLint 1.49.0 to 1.49.7 in your environment, which lack it, the files of a workspace folder are linted without the profile, and the log says so. Before, they showed no findings at all.
 - Bundle djLint 1.56.0:
   - Under the `chameleon` profile the linter reads the TAL, METAL and i18n statements and stays silent where one of them decides, as with an `alt` in `tal:attributes`. The code in a `${}` expression stays as written.
   - A `<?python ?>` block stays as written, as a `<?php ?>` block does. Before, its lines were indented like markup, which changed the Python code.

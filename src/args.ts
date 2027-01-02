@@ -232,11 +232,10 @@ export const formattingArgs = [
 
 export function buildOptions(
   context: ArgContext,
-  mode: "format" | "lint",
+  args: readonly CliArg[],
 ): { options: Record<string, ArgValue>; pathOptions: Record<string, string> } {
   const options: Record<string, ArgValue> = {};
   const pathOptions: Record<string, string> = {};
-  const args = mode === "format" ? formattingArgs : lintingArgs;
   for (const arg of args) {
     const kwarg = arg.buildKwarg(context);
     if (kwarg == null) {
