@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2027.1.3] - 2027-01-02
+
 - Add the `chameleon` profile to `djlint.profile`, for Chameleon templates and the page templates of Zope and Plone. To have `.pt` files linted and formatted, set the profile and open them as HTML with `"files.associations": { "*.pt": "html" }`.
 - With the `mako` profile and djLint 1.49.0 to 1.49.7 in your environment, which lack it, the files of a workspace folder are linted without the profile, and the log says so. Before, they showed no findings at all.
 - Bundle djLint 1.56.0:

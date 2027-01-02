@@ -1,7 +1,7 @@
 {
   "name": "djlint",
   "displayName": "djLint",
-  "version": "2027.1.2",
+  "version": "2027.1.3",
   "description": "%description%",
   "categories": [
     "Formatters",
