@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Bundle djLint 1.55.11:
+  - Attributes on lines of their own line up in the first run when an element in front of the tag is put on one line. Before, in `<span {% if a %}id="x"{% endif %}>`, `x` and `</span><a class="..." href="...">` on three lines, with long attributes on the link, the `href` was under the wrong column after the first run and moved on the next one.
+  - Spaces and tabs after the closing `---` of front matter are removed in the first run. Before, the space in `--- ` stayed until the second run when `<div></div>` was on the next line, and always with `djlint.preserveBlankLines` or `djlint.noLineAfterYaml`.
+  - Front matter after blank lines stays as written, and the linter skips it. Hugo reads it there too. Before, in a file that starts with a blank line, `---`, `menu:` and `    main: a`, the last line lost its indentation, which changed the data, and `T041` reported an `{% extends %}` after the front matter.
+
 ## [2027.1.1] - 2027-01-01
 
 - Bundle djLint 1.55.10:
