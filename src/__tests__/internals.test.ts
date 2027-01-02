@@ -150,6 +150,8 @@ describe("shared internals", () => {
       ["all", "1.44", true],
       ["mako", "1.49.7", false],
       ["mako", "1.49.8", true],
+      ["chameleon", "1.55.11", false],
+      ["chameleon", "1.56.0", true],
       ["django", "1.41", true],
     ])("gates profile %s on djLint %s", (profile, version, isKept) => {
       const profileArgs = formattingArgs.filter((arg) => arg.cliName === "--profile");

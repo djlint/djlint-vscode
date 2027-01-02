@@ -1,5 +1,5 @@
 {
-  "description": "Formater i linter szablonów HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, szablony Go, Angular, Tera, Askama, Mako)",
+  "description": "Formater i linter szablonów HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, szablony Go, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Ponownie uruchom",
   "command.showLogs": "Pokaż dzienniki",
   "config.blankLineAfterTag": "Tagi szablonu, po których ma się znaleźć pusty wiersz, na przykład `load` i `extends`. Grupa takich tagów z rzędu dostaje jeden pusty wiersz po ostatnim z nich, a na końcu bloku pusty wiersz nie jest dodawany. Wymaga djLint ≥ 1.25.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Tam, gdzie to możliwe, zachowuje puste wiersze. Przydatne w szablonach innych niż HTML, w których puste wiersze są celowe. Wymaga djLint ≥ 1.3.",
   "config.preserveClassNewlines": "Zachowuje podziały wierszy w atrybutach `class` zapisanych w kilku wierszach. Wymaga djLint ≥ 1.39.",
   "config.preserveLeadingSpace": "Tam, gdzie to możliwe, zachowuje spacje na początku wierszy tekstu. Przydatne w szablonach innych niż HTML, w których wcięcia tekstu są celowe. Wymaga djLint ≥ 1.2.",
-  "config.profile": "Język szablonów. Od niego zależy, które reguły lintera są uruchamiane i jak formatowana jest składnia szablonów: na przykład w `handlebars` wewnątrz tagów `{{#if}}` nie ma spacji. Wymaga djLint ≥ 0.4.5; profile `askama`, `tera` i `liquid` wymagają djLint ≥ 1.42, `all` wymaga djLint ≥ 1.44, a `mako` wymaga djLint ≥ 1.49.8.",
+  "config.profile": "Język szablonów. Od niego zależy, które reguły lintera są uruchamiane i jak formatowana jest składnia szablonów: na przykład w `handlebars` wewnątrz tagów `{{#if}}` nie ma spacji. Wymaga djLint ≥ 0.4.5; profile `askama`, `tera` i `liquid` wymagają djLint ≥ 1.42, `all` wymaga djLint ≥ 1.44, `mako` wymaga djLint ≥ 1.49.8, a `chameleon` wymaga djLint ≥ 1.56.0.",
   "config.profile.unset": "Nie przekazuje profilu, więc djLint używa profilu z pliku konfiguracyjnego lub własnego domyślnego.",
   "config.profile.all": "Wszystkie języki szablonów naraz. Reguła, która nie pasuje do któregoś z nich, jest pomijana.",
   "config.profile.django": "Szablony Django.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Szablony Tera. Używaj go także dla Zola.",
   "config.profile.askama": "Szablony Askama, czyli szablony w stylu Jinja w Rust. Wyrażenia Rust nigdy nie są formatowane.",
   "config.profile.mako": "Szablony Mako. Wiersze sterujące i komentarze `##` zawsze zajmują osobny wiersz, a wyrażenia Pythona nigdy nie są formatowane.",
+  "config.profile.chameleon": "Szablony Chameleon oraz szablony stron Zope i Plone. Linter czyta instrukcje TAL i METAL, a wyrażenia `${}` nigdy nie są formatowane.",
   "config.profile.html": "Zwykły HTML, bez składni szablonów.",
   "config.pythonPath": "Ścieżka do interpretera Pythona, którym uruchamiane jest `python -m djlint`, lub sama nazwa polecenia do wyszukania w PATH. Wartość względna zawierająca separator ścieżki jest interpretowana względem katalogu głównego obszaru roboczego. `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` i `${env:NAME}` są rozwijane. Gdy wartość jest pusta lub nie daje działającego djLint, w następnej kolejności próbowane jest aktywne środowisko Pythona (zobacz `#djlint.useVenv#`).",
   "config.quoteStyle": "Cudzysłowy dla ciągów znaków wewnątrz tagów szablonu: `double` lub `single`. `T002` wymaga tych samych cudzysłowów, a formater stosuje je w warunkach, takich jak `{% if x == \"a\" %}`, aby w jednym pliku ten sam ciąg znaków nie był zapisywany na dwa sposoby. Cudzysłowy atrybutów HTML pozostawia się regule `H008`. Wymaga djLint ≥ 1.45.",

@@ -1,5 +1,5 @@
 {
-  "description": "Formateur et linter de templates HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, templates Go, Angular, Tera, Askama, Mako)",
+  "description": "Formateur et linter de templates HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, templates Go, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Redémarrer",
   "command.showLogs": "Afficher les journaux",
   "config.blankLineAfterTag": "Balises de template à faire suivre d'une ligne vide, comme `load` et `extends`. Quand plusieurs se suivent, la ligne vide vient après la dernière, et aucune n'est ajoutée à la fin d'un bloc. Nécessite djLint ≥ 1.25.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Préserver les lignes vides quand c'est possible. Utile pour les templates autres que HTML, dont les lignes vides sont intentionnelles. Nécessite djLint ≥ 1.3.",
   "config.preserveClassNewlines": "Préserver les sauts de ligne des attributs `class` écrits sur plusieurs lignes. Nécessite djLint ≥ 1.39.",
   "config.preserveLeadingSpace": "Préserver les espaces au début des lignes de texte quand c'est possible. Utile pour les templates autres que HTML, dont l'indentation du texte est intentionnelle. Nécessite djLint ≥ 1.2.",
-  "config.profile": "Le langage de templates. Il détermine quelles règles du linter s'appliquent et comment la syntaxe de template est formatée : en `handlebars`, par exemple, il n'y a pas d'espaces à l'intérieur des balises `{{#if}}`. Nécessite djLint ≥ 0.4.5 ; les profils `askama`, `tera` et `liquid` nécessitent djLint ≥ 1.42, `all` nécessite djLint ≥ 1.44 et `mako` nécessite djLint ≥ 1.49.8.",
+  "config.profile": "Le langage de templates. Il détermine quelles règles du linter s'appliquent et comment la syntaxe de template est formatée : en `handlebars`, par exemple, il n'y a pas d'espaces à l'intérieur des balises `{{#if}}`. Nécessite djLint ≥ 0.4.5 ; les profils `askama`, `tera` et `liquid` nécessitent djLint ≥ 1.42, `all` nécessite djLint ≥ 1.44, `mako` nécessite djLint ≥ 1.49.8 et `chameleon` nécessite djLint ≥ 1.56.0.",
   "config.profile.unset": "Ne pas passer de profil : djLint utilise alors celui de votre fichier de configuration, ou sa propre valeur par défaut.",
   "config.profile.all": "Tous les langages de templates à la fois. Une règle qui ne vaut pas pour l'un d'eux est ignorée.",
   "config.profile.django": "Templates Django.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Templates Tera. À utiliser aussi pour Zola.",
   "config.profile.askama": "Templates Askama, des templates de style Jinja en Rust. Les expressions Rust ne sont jamais reformatées.",
   "config.profile.mako": "Templates Mako. Les lignes de contrôle et les commentaires `##` gardent une ligne à eux, et les expressions Python ne sont jamais reformatées.",
+  "config.profile.chameleon": "Templates Chameleon et modèles de page de Zope et Plone. Le linter lit les instructions TAL et METAL, et les expressions `${}` ne sont jamais reformatées.",
   "config.profile.html": "HTML simple, sans syntaxe de template.",
   "config.pythonPath": "Chemin d'un interpréteur Python utilisé pour exécuter `python -m djlint`, ou simple nom de commande à rechercher dans le PATH. Une valeur relative contenant un séparateur de chemin est résolue à partir de la racine de l'espace de travail. `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` et `${env:NAME}` sont développés. Si la valeur est vide ou ne donne pas de djLint fonctionnel, l'environnement Python actif est essayé ensuite (voir `#djlint.useVenv#`).",
   "config.quoteStyle": "Guillemets à utiliser pour les chaînes à l'intérieur des balises de template, `double` ou `single`. `T002` exige les mêmes guillemets, et le formateur les utilise dans des conditions comme `{% if x == \"a\" %}`, pour qu'un même fichier n'écrive pas la même chaîne des deux façons. Les guillemets des attributs HTML relèvent de `H008`. Nécessite djLint ≥ 1.45.",

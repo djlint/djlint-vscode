@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Add the `chameleon` profile to `djlint.profile`, for Chameleon templates and the page templates of Zope and Plone. Open `.pt` files as HTML with `"files.associations": { "*.pt": "html" }` to have them linted and formatted.
+- Bundle djLint 1.56.0:
+  - Under the `chameleon` profile the linter reads the TAL, METAL and i18n statements and stays silent where one of them decides, as with an `alt` in `tal:attributes`. The code in a `${}` expression stays as written.
+  - A `<?python ?>` block stays as written, as a `<?php ?>` block does. Before, its lines were indented like markup, which changed the Python code.
+  - A tag in a string of a `<?php ?>` or `<% %>` block no longer indents the lines after it. Before, `<?php $a = "<p>"; ?>` on a line of its own moved everything up to the end of the file one level too far.
+  - A line that is too long only because of extra spaces between attributes stays on one line. Before, formatting split it once and joined it again the next time.
+  - When one Mako `${ }` expression that spans lines starts on the last line of another, the lines of the second move with it too.
+  - `djlint.sortAttributes` no longer mixes up the values of Mako's `${ }` expressions in a template with more than 36 of them.
+  - A template with many `{% comment %}` tags that nothing closes no longer takes minutes.
+
 ## [2027.1.2] - 2027-01-02
 
 - Bundle djLint 1.55.11:

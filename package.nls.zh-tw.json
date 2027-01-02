@@ -1,5 +1,5 @@
 {
-  "description": "HTML 範本格式化工具與 linter（Django、Jinja、Twig、Nunjucks、Handlebars、Mustache、Liquid、Go 範本、Angular、Tera、Askama、Mako）",
+  "description": "HTML 範本格式化工具與 linter（Django、Jinja、Twig、Nunjucks、Handlebars、Mustache、Liquid、Go 範本、Angular、Tera、Askama、Mako、Chameleon）",
   "command.restart": "重新啟動",
   "command.showLogs": "顯示記錄",
   "config.blankLineAfterTag": "要在後面加上空白行的範本標籤，例如 `load` 和 `extends`。連續的一組這類標籤只會在最後一個之後加上空白行，區塊的結尾則不會加上空白行。需要 djLint ≥ 1.25。",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "盡可能保留空白行。適合空白行是刻意為之的非 HTML 範本。需要 djLint ≥ 1.3。",
   "config.preserveClassNewlines": "保留跨多行撰寫之 `class` 屬性內的換行。需要 djLint ≥ 1.39。",
   "config.preserveLeadingSpace": "盡可能保留文字行開頭的空白。適合文字縮排是刻意為之的非 HTML 範本。需要 djLint ≥ 1.2。",
-  "config.profile": "範本語言。它決定要執行哪些 linter 規則，以及如何格式化範本語法：例如在 `handlebars` 中，`{{#if}}` 標籤內不會有空格。需要 djLint ≥ 0.4.5；`askama`、`tera` 和 `liquid` profile 需要 djLint ≥ 1.42，`all` 需要 djLint ≥ 1.44，`mako` 則需要 djLint ≥ 1.49.8。",
+  "config.profile": "範本語言。它決定要執行哪些 linter 規則，以及如何格式化範本語法：例如在 `handlebars` 中，`{{#if}}` 標籤內不會有空格。需要 djLint ≥ 0.4.5；`askama`、`tera` 和 `liquid` profile 需要 djLint ≥ 1.42，`all` 需要 djLint ≥ 1.44，`mako` 需要 djLint ≥ 1.49.8，`chameleon` 則需要 djLint ≥ 1.56.0。",
   "config.profile.unset": "不傳入 profile，讓 djLint 使用設定檔中的 profile，或它自己的預設值。",
   "config.profile.all": "同時適用所有範本語言。不適用於其中某個語言的規則會被略過。",
   "config.profile.django": "Django 範本。",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Tera 範本。Zola 也請使用這個。",
   "config.profile.askama": "Askama 範本，也就是 Rust 中的 Jinja 風格範本。Rust 運算式永遠不會被重新格式化。",
   "config.profile.mako": "Mako 範本。控制行和 `##` 註解一定單獨佔一行，Python 運算式永遠不會被重新格式化。",
+  "config.profile.chameleon": "Chameleon 範本以及 Zope 和 Plone 的頁面範本。linter 會讀取 TAL 和 METAL 陳述式，`${}` 運算式永遠不會被重新格式化。",
   "config.profile.html": "不含範本語法的純 HTML。",
   "config.pythonPath": "用來執行 `python -m djlint` 的 Python 解譯器路徑，或要在 PATH 上尋找的指令名稱。含有路徑分隔符號的相對值會從工作區根目錄解析。`${workspaceFolder}`、`${workspaceFolder:name}`、`${userHome}` 和 `${env:NAME}` 會被展開。若為空白或找不到可用的 djLint，接著會嘗試作用中的 Python 環境（請參閱 `#djlint.useVenv#`）。",
   "config.quoteStyle": "範本標籤內字串所使用的引號，可以是 `double` 或 `single`。`T002` 會要求使用相同的引號，而格式化工具在 `{% if x == \"a\" %}` 這類條件判斷中也會使用它們，因此同一個檔案不會以兩種寫法拼寫同一個字串。HTML 屬性的引號則交由 `H008` 處理。需要 djLint ≥ 1.45。",

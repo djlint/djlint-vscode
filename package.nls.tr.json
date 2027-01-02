@@ -1,5 +1,5 @@
 {
-  "description": "HTML şablonları için biçimlendirici ve linter (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go şablonları, Angular, Tera, Askama, Mako)",
+  "description": "HTML şablonları için biçimlendirici ve linter (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go şablonları, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Yeniden başlat",
   "command.showLogs": "Günlükleri Göster",
   "config.blankLineAfterTag": "Ardından boş satır gelecek şablon etiketleri, örneğin `load` ve `extends`. Art arda gelen bu etiketlerden oluşan bir grup, sonuncusundan sonra tek bir boş satır alır; bir bloğun sonuna boş satır eklenmez. djLint ≥ 1.25 gerektirir.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Mümkün olduğunda boş satırları korur. Boş satırların bilinçli olduğu, HTML dışındaki şablonlar için kullanışlıdır. djLint ≥ 1.3 gerektirir.",
   "config.preserveClassNewlines": "Birden çok satıra yayılarak yazılmış `class` özniteliklerindeki satır sonlarını korur. djLint ≥ 1.39 gerektirir.",
   "config.preserveLeadingSpace": "Mümkün olduğunda metin satırlarının başındaki boşlukları korur. Metin girintisinin bilinçli olduğu, HTML dışındaki şablonlar için kullanışlıdır. djLint ≥ 1.2 gerektirir.",
-  "config.profile": "Şablon dili. Hangi linter kurallarının çalışacağını ve şablon sözdiziminin nasıl biçimlendirileceğini belirler: örneğin `handlebars` profilinde `{{#if}}` etiketlerinin içinde boşluk bulunmaz. djLint ≥ 0.4.5 gerektirir; `askama`, `tera` ve `liquid` profilleri djLint ≥ 1.42, `all` djLint ≥ 1.44, `mako` ise djLint ≥ 1.49.8 gerektirir.",
+  "config.profile": "Şablon dili. Hangi linter kurallarının çalışacağını ve şablon sözdiziminin nasıl biçimlendirileceğini belirler: örneğin `handlebars` profilinde `{{#if}}` etiketlerinin içinde boşluk bulunmaz. djLint ≥ 0.4.5 gerektirir; `askama`, `tera` ve `liquid` profilleri djLint ≥ 1.42, `all` djLint ≥ 1.44, `mako` djLint ≥ 1.49.8, `chameleon` ise djLint ≥ 1.56.0 gerektirir.",
   "config.profile.unset": "Profil iletmez; böylece djLint yapılandırma dosyanızdaki profili ya da kendi varsayılanını kullanır.",
   "config.profile.all": "Tüm şablon dilleri bir arada. Bunlardan biri için geçerli olmayan bir kural atlanır.",
   "config.profile.django": "Django şablonları.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Tera şablonları. Zola için de bunu kullanın.",
   "config.profile.askama": "Askama şablonları; Rust'ta Jinja tarzı şablonlar. Rust ifadeleri hiçbir zaman yeniden biçimlendirilmez.",
   "config.profile.mako": "Mako şablonları. Kontrol satırları ve `##` yorumları her zaman kendi satırında kalır; Python ifadeleri hiçbir zaman yeniden biçimlendirilmez.",
+  "config.profile.chameleon": "Chameleon şablonları ile Zope ve Plone'un sayfa şablonları. Linter TAL ve METAL deyimlerini okur; `${}` ifadeleri hiçbir zaman yeniden biçimlendirilmez.",
   "config.profile.html": "Şablon sözdizimi içermeyen düz HTML.",
   "config.pythonPath": "`python -m djlint` komutunu çalıştırmak için kullanılan Python yorumlayıcısının yolu ya da PATH üzerinde aranacak yalın bir komut adı. Yol ayırıcısı içeren göreli bir değer, çalışma alanı kökünden çözümlenir. `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` ve `${env:NAME}` genişletilir. Boş olduğunda ya da çalışan bir djLint vermediğinde sırada etkin Python ortamı denenir (bkz. `#djlint.useVenv#`).",
   "config.quoteStyle": "Şablon etiketlerinin içindeki dizeler için tırnaklar: `double` ya da `single`. `T002` aynı tırnakları ister ve biçimlendirici bunları `{% if x == \"a\" %}` gibi koşullarda da kullanır; böylece bir dosyada aynı dize iki farklı şekilde yazılmaz. HTML özniteliklerinin tırnakları `H008` kuralına bırakılır. djLint ≥ 1.45 gerektirir.",
