@@ -1,5 +1,5 @@
 {
-  "description": "HTML template formatter and linter (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go templates, Angular, Tera, Askama, Mako)",
+  "description": "HTML template formatter and linter (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go templates, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Restart",
   "command.showLogs": "Show Logs",
   "config.blankLineAfterTag": "Template tags to follow with a blank line, such as `load` and `extends`. A group of them in a row gets one after the last, and none is added at the end of a block. Requires djLint ≥ 1.25.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Keep blank lines where possible. Useful for templates other than HTML, where blank lines are intentional. Requires djLint ≥ 1.3.",
   "config.preserveClassNewlines": "Keep the line breaks in `class` attributes written across lines. Requires djLint ≥ 1.39.",
   "config.preserveLeadingSpace": "Keep the leading spaces of text lines where possible. Useful for templates other than HTML, where the indent of text is intentional. Requires djLint ≥ 1.2.",
-  "config.profile": "The template language. It decides which linter rules run and how the template syntax is formatted: in `handlebars`, for example, there are no spaces inside `{{#if}}` tags. Requires djLint ≥ 0.4.5; the `askama`, `tera` and `liquid` profiles require djLint ≥ 1.42, `all` requires djLint ≥ 1.44, and `mako` requires djLint ≥ 1.49.8.",
+  "config.profile": "The template language. It decides which linter rules run and how the template syntax is formatted: in `handlebars`, for example, there are no spaces inside `{{#if}}` tags. Requires djLint ≥ 0.4.5; the `askama`, `tera` and `liquid` profiles require djLint ≥ 1.42, `all` requires djLint ≥ 1.44, `mako` requires djLint ≥ 1.49.8, and `chameleon` requires djLint ≥ 1.56.0.",
   "config.profile.unset": "Do not pass a profile, so djLint uses the one from your configuration file, or its own default.",
   "config.profile.all": "Every template language at once. A rule that does not hold for one of them is skipped.",
   "config.profile.django": "Django templates.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Tera templates. Use this one for Zola too.",
   "config.profile.askama": "Askama templates, Jinja-style templates in Rust. Rust expressions are never reformatted.",
   "config.profile.mako": "Mako templates. Control lines and `##` comments keep a line of their own, and Python expressions are never reformatted.",
+  "config.profile.chameleon": "Chameleon templates and the page templates of Zope and Plone. The linter reads the TAL and METAL statements, and `${}` expressions are never reformatted.",
   "config.profile.html": "Plain HTML, with no template syntax.",
   "config.pythonPath": "Path to a Python interpreter used to run `python -m djlint`, or a bare command name to look up on PATH. A relative value containing a path separator is resolved from the workspace root. `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` and `${env:NAME}` are expanded. When empty or without a working djLint, the active Python environment is tried next (see `#djlint.useVenv#`).",
   "config.quoteStyle": "Quotes for strings inside template tags, `double` or `single`. `T002` asks for the same quotes, and the formatter uses them in conditions such as `{% if x == \"a\" %}`, so one file does not spell the same string both ways. Quoting of HTML attributes is left to `H008`. Requires djLint ≥ 1.45.",

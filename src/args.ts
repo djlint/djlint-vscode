@@ -98,6 +98,7 @@ class StringArg extends CliArg {
 const PROFILE_MIN_VERSIONS: ReadonlyMap<string, string> = new Map([
   ["all", "1.44"],
   ["askama", "1.42"],
+  ["chameleon", "1.56.0"],
   ["liquid", "1.42"],
   ["mako", "1.49.8"],
   ["tera", "1.42"],
@@ -231,11 +232,10 @@ export const formattingArgs = [
 
 export function buildOptions(
   context: ArgContext,
-  mode: "format" | "lint",
+  args: readonly CliArg[],
 ): { options: Record<string, ArgValue>; pathOptions: Record<string, string> } {
   const options: Record<string, ArgValue> = {};
   const pathOptions: Record<string, string> = {};
-  const args = mode === "format" ? formattingArgs : lintingArgs;
   for (const arg of args) {
     const kwarg = arg.buildKwarg(context);
     if (kwarg == null) {

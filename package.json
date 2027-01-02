@@ -10,6 +10,7 @@
   "keywords": [
     "angular",
     "askama",
+    "chameleon",
     "django",
     "django templates",
     "django-html",
@@ -247,6 +248,7 @@
               "tera",
               "askama",
               "mako",
+              "chameleon",
               "html"
             ],
             "enumDescriptions": [
@@ -262,6 +264,7 @@
               "%config.profile.tera%",
               "%config.profile.askama%",
               "%config.profile.mako%",
+              "%config.profile.chameleon%",
               "%config.profile.html%"
             ],
             "default": "",

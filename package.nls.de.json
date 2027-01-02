@@ -1,5 +1,5 @@
 {
-  "description": "Formatter und Linter für HTML-Templates (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go-Templates, Angular, Tera, Askama, Mako)",
+  "description": "Formatter und Linter für HTML-Templates (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, Go-Templates, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Neu starten",
   "command.showLogs": "Protokolle anzeigen",
   "config.blankLineAfterTag": "Template-Tags, nach denen eine Leerzeile folgt, etwa `load` und `extends`. Folgen mehrere davon aufeinander, steht die Leerzeile nach dem letzten, und am Ende eines Blocks wird keine eingefügt. Erfordert djLint ≥ 1.25.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Behält Leerzeilen nach Möglichkeit bei. Nützlich für andere Templates als HTML, in denen Leerzeilen beabsichtigt sind. Erfordert djLint ≥ 1.3.",
   "config.preserveClassNewlines": "Behält die Zeilenumbrüche in `class`-Attributen bei, die über mehrere Zeilen geschrieben sind. Erfordert djLint ≥ 1.39.",
   "config.preserveLeadingSpace": "Behält führende Leerzeichen von Textzeilen nach Möglichkeit bei. Nützlich für andere Templates als HTML, in denen die Einrückung des Textes beabsichtigt ist. Erfordert djLint ≥ 1.2.",
-  "config.profile": "Die Template-Sprache. Sie bestimmt, welche Linter-Regeln laufen und wie die Template-Syntax formatiert wird: In `handlebars` zum Beispiel stehen innerhalb von `{{#if}}`-Tags keine Leerzeichen. Erfordert djLint ≥ 0.4.5; die Profile `askama`, `tera` und `liquid` erfordern djLint ≥ 1.42, `all` erfordert djLint ≥ 1.44 und `mako` erfordert djLint ≥ 1.49.8.",
+  "config.profile": "Die Template-Sprache. Sie bestimmt, welche Linter-Regeln laufen und wie die Template-Syntax formatiert wird: In `handlebars` zum Beispiel stehen innerhalb von `{{#if}}`-Tags keine Leerzeichen. Erfordert djLint ≥ 0.4.5; die Profile `askama`, `tera` und `liquid` erfordern djLint ≥ 1.42, `all` erfordert djLint ≥ 1.44, `mako` erfordert djLint ≥ 1.49.8 und `chameleon` erfordert djLint ≥ 1.56.0.",
   "config.profile.unset": "Kein Profil übergeben, sodass djLint das Profil aus Ihrer Konfigurationsdatei oder seinen eigenen Standard verwendet.",
   "config.profile.all": "Alle Template-Sprachen auf einmal. Eine Regel, die für eine davon nicht gilt, wird übersprungen.",
   "config.profile.django": "Django-Templates.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Tera-Templates. Auch für Zola verwenden.",
   "config.profile.askama": "Askama-Templates, also Templates im Jinja-Stil in Rust. Rust-Ausdrücke werden nie neu formatiert.",
   "config.profile.mako": "Mako-Templates. Steuerzeilen und `##`-Kommentare behalten eine eigene Zeile, und Python-Ausdrücke werden nie neu formatiert.",
+  "config.profile.chameleon": "Chameleon-Templates und die Page Templates von Zope und Plone. Der Linter liest die Anweisungen von TAL und METAL, und `${}`-Ausdrücke werden nie neu formatiert.",
   "config.profile.html": "Reines HTML ohne Template-Syntax.",
   "config.pythonPath": "Pfad zu einem Python-Interpreter, mit dem `python -m djlint` ausgeführt wird, oder ein bloßer Befehlsname, der im PATH gesucht wird. Ein relativer Wert, der ein Pfadtrennzeichen enthält, wird vom Stammverzeichnis des Arbeitsbereichs aus aufgelöst. `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` und `${env:NAME}` werden ersetzt. Ist der Wert leer oder liefert er kein funktionierendes djLint, wird als Nächstes die aktive Python-Umgebung versucht (siehe `#djlint.useVenv#`).",
   "config.quoteStyle": "Anführungszeichen für Strings innerhalb von Template-Tags, `double` oder `single`. `T002` verlangt dieselben Anführungszeichen, und der Formatter verwendet sie in Bedingungen wie `{% if x == \"a\" %}`, damit eine Datei denselben String nicht auf beide Arten schreibt. Die Anführungszeichen von HTML-Attributen sind Sache von `H008`. Erfordert djLint ≥ 1.45.",

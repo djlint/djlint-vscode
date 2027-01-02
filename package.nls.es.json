@@ -1,5 +1,5 @@
 {
-  "description": "Formateador y linter de plantillas HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, plantillas de Go, Angular, Tera, Askama, Mako)",
+  "description": "Formateador y linter de plantillas HTML (Django, Jinja, Twig, Nunjucks, Handlebars, Mustache, Liquid, plantillas de Go, Angular, Tera, Askama, Mako, Chameleon)",
   "command.restart": "Reiniciar",
   "command.showLogs": "Mostrar registros",
   "config.blankLineAfterTag": "Etiquetas de plantilla tras las que se añade una línea en blanco, como `load` y `extends`. Un grupo de ellas seguidas recibe una después de la última, y nunca se añade al final de un bloque. Requiere djLint ≥ 1.25.",
@@ -48,7 +48,7 @@
   "config.preserveBlankLines": "Conserva las líneas en blanco cuando es posible. Útil para plantillas que no son HTML, donde las líneas en blanco son intencionadas. Requiere djLint ≥ 1.3.",
   "config.preserveClassNewlines": "Conserva los saltos de línea de los atributos `class` escritos en varias líneas. Requiere djLint ≥ 1.39.",
   "config.preserveLeadingSpace": "Conserva los espacios iniciales de las líneas de texto cuando es posible. Útil para plantillas que no son HTML, donde la sangría del texto es intencionada. Requiere djLint ≥ 1.2.",
-  "config.profile": "El lenguaje de plantillas. Decide qué reglas del linter se ejecutan y cómo se formatea la sintaxis de plantillas: en `handlebars`, por ejemplo, no hay espacios dentro de las etiquetas `{{#if}}`. Requiere djLint ≥ 0.4.5; los perfiles `askama`, `tera` y `liquid` requieren djLint ≥ 1.42, `all` requiere djLint ≥ 1.44 y `mako` requiere djLint ≥ 1.49.8.",
+  "config.profile": "El lenguaje de plantillas. Decide qué reglas del linter se ejecutan y cómo se formatea la sintaxis de plantillas: en `handlebars`, por ejemplo, no hay espacios dentro de las etiquetas `{{#if}}`. Requiere djLint ≥ 0.4.5; los perfiles `askama`, `tera` y `liquid` requieren djLint ≥ 1.42, `all` requiere djLint ≥ 1.44, `mako` requiere djLint ≥ 1.49.8 y `chameleon` requiere djLint ≥ 1.56.0.",
   "config.profile.unset": "No se pasa ningún perfil, así que djLint usa el de su archivo de configuración o su propio valor predeterminado.",
   "config.profile.all": "Todos los lenguajes de plantillas a la vez. Se omite cualquier regla que no sea válida para alguno de ellos.",
   "config.profile.django": "Plantillas de Django.",
@@ -61,6 +61,7 @@
   "config.profile.tera": "Plantillas de Tera. También se usa para Zola.",
   "config.profile.askama": "Plantillas de Askama, plantillas de estilo Jinja en Rust. Las expresiones de Rust nunca se reformatean.",
   "config.profile.mako": "Plantillas de Mako. Las líneas de control y los comentarios `##` conservan una línea propia, y las expresiones de Python nunca se reformatean.",
+  "config.profile.chameleon": "Plantillas de Chameleon y las plantillas de página de Zope y Plone. El linter lee las instrucciones de TAL y METAL, y las expresiones `${}` nunca se reformatean.",
   "config.profile.html": "HTML simple, sin sintaxis de plantillas.",
   "config.pythonPath": "Ruta de un intérprete de Python con el que ejecutar `python -m djlint`, o un nombre de comando sin más que se busca en PATH. Un valor relativo que contiene un separador de ruta se resuelve desde la raíz del área de trabajo. Se expanden `${workspaceFolder}`, `${workspaceFolder:name}`, `${userHome}` y `${env:NAME}`. Si está vacío o no lleva a un djLint que funcione, se prueba a continuación con el entorno de Python activo (consulte `#djlint.useVenv#`).",
   "config.quoteStyle": "Comillas que se usan en las cadenas dentro de las etiquetas de plantilla: `double` o `single`. `T002` pide las mismas comillas, y el formateador las usa en condiciones como `{% if x == \"a\" %}`, para que un mismo archivo no escriba la misma cadena de dos formas. El entrecomillado de los atributos HTML se deja a `H008`. Requiere djLint ≥ 1.45.",
